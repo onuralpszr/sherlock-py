@@ -143,31 +143,78 @@
       <div class="tool frag"><svg viewBox="0 0 200 140" class="t-track"><path class="trail" d="M20 110 C60 100 80 40 120 50 S170 30 186 26"/><circle class="dot" r="9"/><text x="132" y="92">id:7</text></svg>
         <h3>Tracking</h3><p>Follow one suspect across CCTV frames.</p></div>
     </div>
-    <p class="toolnote a fade" style="--d:.6"><b>Ultralytics YOLO</b> covers detect · segment · pose · classify · obb · track, with one API. OCR pairs a detector with a text reader.</p>
+    <p class="toolnote a fade" style="--d:.6"><b>Ultralytics YOLO</b> covers detect · segment · semantic · depth · classify · pose · obb · track, with one API. OCR pairs a detector with a text reader.</p>
   </div>
-  <aside class="notes">Press → five times. Detection gives boxes and names. Segmentation gives the exact shape. Pose gives skeleton keypoints, great for body language. OCR reads text. Tracking keeps an id on the same person between frames. Ultralytics YOLO does detect, segment, pose, classify, OBB and tracking with the same API. (4:30-6:30)</aside>
+  <aside class="notes">Press → five times. Detection gives boxes and names. Segmentation gives the exact shape. Pose gives skeleton keypoints, great for body language. OCR reads text. Tracking keeps an id on the same person between frames. Ultralytics YOLO does all of these with the same API; the next slide shows the whole bag. (4:30-5:30)</aside>
+</section>
+
+<!-- ================================================================== 7b. THE FULL TOOLBOX -->
+<section class="slide dossier ch2" data-title="The Full Toolbox" data-min="5.5">
+  <div class="folder">
+    <div class="tab">THE FULL TOOLBOX</div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#03</b></span><span>ULTRALYTICS YOLO26 · 7 TASKS + TRACKING</span></div>
+    <h2 class="a" style="--d:.2;margin-top:20px">Everything in the detective's bag</h2>
+    <div class="tasks">
+      <div class="task used a" style="--d:0.30"><i>🔍</i><b>Detect</b><span>every clue and where it is</span><code>yolo26n.pt</code></div>
+      <div class="task a" style="--d:0.38"><i>✂️</i><b>Segment</b><span>the exact outline of a footprint</span><code>yolo26n-seg.pt</code></div>
+      <div class="task a" style="--d:0.46"><i>🗺️</i><b>Semantic</b><span>every pixel: floor, wall, window</span><code>yolo26n-sem.pt</code></div>
+      <div class="task a" style="--d:0.54"><i>📏</i><b>Depth</b><span>how far is the safe from the window?</span><code>yolo26n-depth.pt</code></div>
+      <div class="task a" style="--d:0.62"><i>🏷️</i><b>Classify</b><span>one answer per photo: real çini?</span><code>yolo26n-cls.pt</code></div>
+      <div class="task used a" style="--d:0.70"><i>🧍</i><b>Pose</b><span>who reached for the safe?</span><code>yolo26n-pose.pt</code></div>
+      <div class="task a" style="--d:0.78"><i>📐</i><b>OBB</b><span>tilted things, a letter seen from above</span><code>yolo26n-obb.pt</code></div>
+      <div class="task a" style="--d:0.86"><i>🎞️</i><b>Track</b><span>same suspect, same id, every frame</span><code>any model + track</code></div>
+    </div>
+    <p class="frag picknote">Tonight we pack two: <em class="hl">detect</em> for the 18 clues (trained on our forged evidence) and <em class="hl">pose</em> for body language (pretrained, no training at all).</p>
+  </div>
+  <aside class="notes">This is the whole bag. Detect, segment, semantic segmentation, depth, classify, pose, oriented boxes, and tracking on top of any of them. Same family, swap the weights file. Press →: tonight we only need two, detect for our 18 clues and pose for body language. (5:30-6:15)</aside>
+</section>
+
+<!-- ================================================================== 7c. ONE CLI, EVERY TASK -->
+<section class="slide night" data-title="One CLI, Every Task" data-min="6.25">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <p class="kicker a fade" style="--d:.1">The detective's routine</p>
+  <h2 class="a" style="--d:.2">One command line, every task</h2>
+  <div class="cols clirow">
+    <div class="code reveal a" data-file="terminal" style="--d:.4;font-size:21px;width:800px"><span class="ln" style="--i:0"><span class="c"># one install</span></span><span class="ln" style="--i:1"><span class="k">pip</span> install ultralytics</span><span class="ln" style="--i:2"> </span><span class="ln" style="--i:3"><span class="k">yolo</span> <span class="f">predict</span>   model=yolo26n-seg.pt source=scene.jpg</span><span class="ln" style="--i:4"><span class="k">yolo</span> <span class="f">train</span>     model=yolo26n.pt data=sherlock.yaml</span><span class="ln" style="--i:5"><span class="k">yolo</span> <span class="f">val</span>       model=best.pt</span><span class="ln" style="--i:6"><span class="k">yolo</span> <span class="f">track</span>     model=yolo26n-pose.pt source=cctv.mp4</span><span class="ln" style="--i:7"><span class="k">yolo</span> <span class="f">export</span>    model=best.pt format=<span class="s">onnx</span></span><span class="ln" style="--i:8"><span class="k">yolo</span> <span class="f">benchmark</span> model=best.pt</span><span class="ln" style="--i:9"> </span><span class="ln" style="--i:10"><span class="c"># ready-made solutions</span></span><span class="ln" style="--i:11"><span class="k">yolo</span> <span class="f">solutions</span> count source=cctv.mp4</span></div>
+    <div class="grow">
+      <table class="tasktable a" style="--d:2.4">
+        <thead><tr><th>task</th><th>weights</th><th>export it</th></tr></thead>
+        <tbody>
+          <tr><td>detect</td><td><code>yolo26n.pt</code></td><td><code>yolo export model=yolo26n.pt format=<span class="s">onnx</span></code></td></tr>
+          <tr><td>segment</td><td><code>yolo26n-seg.pt</code></td><td><code>yolo export model=yolo26n-seg.pt format=<span class="s">coreml</span></code></td></tr>
+          <tr><td>semantic</td><td><code>yolo26n-sem.pt</code></td><td><code>yolo export model=yolo26n-sem.pt format=<span class="s">openvino</span></code></td></tr>
+          <tr><td>depth</td><td><code>yolo26n-depth.pt</code></td><td><code>yolo export model=yolo26n-depth.pt format=<span class="s">litert</span></code></td></tr>
+          <tr><td>classify</td><td><code>yolo26n-cls.pt</code></td><td><code>yolo export model=yolo26n-cls.pt format=<span class="s">onnx</span></code></td></tr>
+          <tr><td>pose</td><td><code>yolo26n-pose.pt</code></td><td><code>yolo export model=yolo26n-pose.pt format=<span class="s">litert</span></code></td></tr>
+          <tr><td>obb</td><td><code>yolo26n-obb.pt</code></td><td><code>yolo export model=yolo26n-obb.pt format=<span class="s">engine</span></code></td></tr>
+        </tbody>
+      </table>
+      <div class="solutions a" style="--d:2.9"><b>Solutions, no code:</b> <span>count</span><span>heatmap</span><span>speed</span><span>distance</span><span>queue</span><span>security alarm</span><span>blur</span><span>crop</span><span>OCR</span><span>parking</span><span>workout</span></div>
+    </div>
+  </div>
+  <aside class="notes">One install, then the same six modes for every task: predict, train, val, track, export and benchmark. Change the weights to change the task, change format= to change the device: ONNX, CoreML, LiteRT, OpenVINO, TensorRT. And Ultralytics Solutions are ready-made apps on top: counting people at the door, heatmaps, speed, queues, a security alarm, blurring faces, OCR. (6:15-7:00)</aside>
 </section>
 
 <!-- ================================================================== 8. ELEMENTARY -->
-<section class="slide night" data-title="Elementary: Three Lines" data-min="6.5">
+<section class="slide night" data-title="Elementary: Three Lines" data-min="7">
   <div class="fog"><i></i><i></i><i></i></div>
   <p class="kicker a fade" style="--d:.1">Elementary, my dear Python</p>
   <h2 class="a" style="--d:.2">Three lines to a detective</h2>
   <div class="cols">
     <div class="code reveal a" data-file="investigate.py" style="--d:.4;width:1080px"><span class="ln" style="--i:0"><span class="k">from</span> ultralytics <span class="k">import</span> YOLO</span><span class="ln" style="--i:1"> </span><span class="ln" style="--i:2">model = <span class="f">YOLO</span>(<span class="s">"yolo26n.pt"</span>)            <span class="c"># detect</span></span><span class="ln" style="--i:3">results = <span class="f">model</span>(<span class="s">"crime_scene.jpg"</span>)</span><span class="ln" style="--i:4">results[<span class="n">0</span>].<span class="f">show</span>()</span><span class="ln" style="--i:5"> </span><span class="ln" style="--i:6"><span class="f">YOLO</span>(<span class="s">"yolo26n-seg.pt"</span>)   <span class="c"># segment the footprint</span></span><span class="ln" style="--i:7"><span class="f">YOLO</span>(<span class="s">"yolo26n-pose.pt"</span>)  <span class="c"># read the body language</span></span><span class="ln" style="--i:8">model.<span class="f">track</span>(<span class="s">"cctv.mp4"</span>)   <span class="c"># follow the suspect</span></span></div>
     <div class="grow">
-      <div class="card a" style="--d:2.4"><h3 class="brass">Same API, every task</h3><p class="soft small" style="margin-top:10px">detect · segment · pose · classify · obb · track</p></div>
+      <div class="card a" style="--d:2.4"><h3 class="brass">Same API, every task</h3><p class="soft small" style="margin-top:10px">detect · segment · semantic · depth · classify · pose · obb · track</p></div>
       <div class="card a" style="--d:2.8;margin-top:28px"><h3 class="brass">YOLO26n</h3><p class="soft small" style="margin-top:10px">the nano model, made for small devices and the browser</p></div>
     </div>
   </div>
-  <aside class="notes">pip install ultralytics, and three lines. Swap the weights file to change the task. Today we use YOLO26n, the smallest one. (6:30-8:00)</aside>
+  <aside class="notes">pip install ultralytics, and three lines. Swap the weights file to change the task. Today we use YOLO26n, the smallest one. (7:00-8:00)</aside>
 </section>
 
 <!-- ================================================================== 9. COCO GAP -->
 <section class="slide dossier ch2" data-title="Why a Custom Dataset" data-min="8" data-hook="coco">
   <div class="folder">
     <div class="tab">INTERROGATION</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#03</b></span><span>WITNESS: COCO-80</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#04</b></span><span>WITNESS: COCO-80</span></div>
     <h2 class="a" style="--d:.2;margin-top:24px">The usual witness knows <span class="red" id="coco-n">4</span> of our 18 clues</h2>
     <p class="soft a" style="--d:.4;font-size:30px">A model trained on COCO's 80 classes has never seen a çini plate, a fingerprint or an evidence marker.</p>
     <div class="cocogrid" id="cocogrid"></div>
@@ -208,7 +255,7 @@
 <section class="slide dossier ch3" data-title="The Second Way: Ultralytics Platform" data-min="10.7">
   <div class="folder">
     <div class="tab">THE SECOND WAY</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#04</b></span><span>ULTRALYTICS PLATFORM · VLM</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#05</b></span><span>ULTRALYTICS PLATFORM · VLM</span></div>
     <h2 class="a" style="--d:.2;margin-top:20px">No GPU? Forge and label in the browser</h2>
     <div class="chain second">
       <div class="link a" style="--d:.4"><i>📷</i><b>A few real photos</b><span>of your own scene</span></div><i class="arrow a fade" style="--d:.6"></i>
@@ -229,7 +276,7 @@
 <section class="slide dossier ch3" data-title="ComfyUI Layout Prompts" data-min="11" data-hook="layout">
   <div class="folder">
     <div class="tab">FORGERY WORKSHOP</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#05</b></span><span>COMFYUI · MOSS-IMAGE</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#06</b></span><span>COMFYUI · MOSS-IMAGE</span></div>
     <h2 class="a" style="--d:.2;margin-top:20px">Prompting with a floor plan</h2>
     <div class="cols" style="gap:50px">
       <div class="code a" data-file="layout prompt" style="--d:.4;font-size:21px;width:760px;line-height:1.5" id="layout-json"></div>
@@ -255,7 +302,7 @@
 <section class="slide dossier ch3" data-title="Hard Negatives" data-min="12.75">
   <div class="folder">
     <div class="tab">SILVER BLAZE</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#06</b></span><span>HARD NEGATIVES</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#07</b></span><span>HARD NEGATIVES</span></div>
     <div class="cols" style="margin-top:28px">
       <div style="width:700px">
         <p class="kicker a" style="--d:.2">The curious incident</p>
@@ -274,7 +321,7 @@
 <section class="slide dossier ch3" data-title="Auto-Annotation" data-min="13.25" data-hook="vlm">
   <div class="folder">
     <div class="tab">FORENSIC LAB</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#07</b></span><span>SAM 3 · QWEN3-VL</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#08</b></span><span>SAM 3 · QWEN3-VL</span></div>
     <h2 class="a" style="--d:.2;margin-top:20px">Two experts label every image</h2>
     <div class="lab">
       <div class="labstep a" style="--d:.4"><b>1</b><h3>SAM 3</h3><p>27 text prompts, like <code>"yellow numbered tent card"</code>, return masks and boxes for all 18 classes</p></div>
@@ -303,7 +350,7 @@
 <section class="slide dossier ch3" data-title="Training YOLO26n" data-min="14.5" data-hook="train">
   <div class="folder">
     <div class="tab">TRAINING LOG</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#08</b></span><span id="train-meta">ULTRALYTICS · DGX SPARK</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#09</b></span><span id="train-meta">ULTRALYTICS · DGX SPARK</span></div>
     <h2 class="a" style="--d:.2;margin-top:20px">Training the detective</h2>
     <div class="cols" style="gap:46px">
       <div style="width:740px">
@@ -322,7 +369,7 @@
 <section class="slide dossier ch3" data-title="Per-class Results" data-min="15">
   <div class="folder">
     <div class="tab">CROSS-EXAMINATION</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#09</b></span><span>VALIDATION SPLIT</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#10</b></span><span>VALIDATION SPLIT</span></div>
     <h2 class="a" style="--d:.2;margin-top:20px">Which clues are hard?</h2>
     <div class="cols" style="gap:40px">
       <svg id="perclass" class="a fade" style="--d:.4;width:900px;height:720px" viewBox="0 0 900 720"></svg>
@@ -402,7 +449,7 @@
 <section class="slide dossier ch5" data-title="ONNX + WebGPU" data-min="23.25">
   <div class="folder">
     <div class="tab">THE MECHANISM</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#10</b></span><span>ONNX · WEBGPU</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#11</b></span><span>ONNX · WEBGPU</span></div>
     <h2 class="a" style="--d:.2;margin-top:20px">From <code>.pt</code> to a browser tab</h2>
     <div class="chain">
       <div class="link a" style="--d:.4"><b>best.pt</b><span>PyTorch weights</span></div><i class="arrow a fade" style="--d:.6"></i>
@@ -423,7 +470,7 @@
 <section class="slide dossier ch5" data-title="The Detective's Travel Kit" data-min="24.25">
   <div class="folder">
     <div class="tab">THE TRAVEL KIT</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#11</b></span><span>ONE MODEL · EVERY POCKET</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#12</b></span><span>ONE MODEL · EVERY POCKET</span></div>
     <h2 class="a" style="--d:.2;margin-top:20px">One detective, a coat for every city</h2>
     <p class="lead a fade" style="--d:.4">The field kit on your phone was the browser build. The same <code>sherlock.pt</code> packs for any device with one command:</p>
     <div class="travel">
@@ -459,7 +506,7 @@
 <section class="slide dossier ch4" data-title="Case Closed" data-min="27">
   <div class="folder">
     <div class="tab">FINAL REPORT</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#12</b></span><span>SOLVED</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#13</b></span><span>SOLVED</span></div>
     <p class="kicker a" style="--d:.2;margin-top:30px">Summary of findings</p>
     <h2 class="a" style="--d:.3">How the case was solved</h2>
     <ol class="findings">
