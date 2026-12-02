@@ -277,3 +277,6 @@
 .cocogrid .cg { padding: 38px 12px; font-size: 26px; }
 .lensfx::after { content: ""; position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border: 3px solid var(--scan); box-shadow: 0 0 12px rgba(98,214,227,.6); }
 .static .t-seg .edge { stroke-dashoffset: 0 !important; } .static .t-seg .fill { fill: rgba(98, 214, 227, .35) !important; } .static .t-detect .br { opacity: 1 !important; }
+.qrs { gap: 44px; } .qrs .qr { width: 300px; }
+.chapter .playalong { position: absolute !important; right: 90px; bottom: 80px; width: 230px; padding: 16px 16px 12px; transform: rotate(3deg); }
+.chapter .playalong h3 { font-size: 26px; margin-top: 8px; } .chapter .playalong p { font-size: 15px; }

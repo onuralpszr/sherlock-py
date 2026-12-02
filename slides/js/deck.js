@@ -267,7 +267,7 @@ try {
 
 // 26. QR codes
 const LINKS = D.links || {};
-for (const [k, id] of [["docs", "qr-docs"], ["repo", "qr-repo"], ["linkedin", "qr-linkedin"]]) {
+for (const [k, id] of [["docs", "qr-docs"], ["repo", "qr-repo"], ["linkedin", "qr-linkedin"], ["kit", "qr-kit"], ["kit", "qr-kit2"]]) {
   const a = $(id); if (!a) continue;
   if (LINKS[k]) a.href = LINKS[k];
   if (D.qr?.[k]) a.querySelector(".code-qr").innerHTML = D.qr[k];

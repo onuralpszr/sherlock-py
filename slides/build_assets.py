@@ -24,6 +24,7 @@ LINKS = {
     "docs": "https://docs.ultralytics.com/tasks?utm_source=linkedin&utm_medium=social&utm_campaign=employee-advocacy&utm_content=onuralp+sezer",
     "repo": "https://github.com/onuralpszr/sherlock-py",
     "linkedin": "https://www.linkedin.com/in/onuralpszr",
+    "kit": "https://sherlock-py.onuralpsezer.com/detective.html",  # the phone game, for the audience
 }
 WHAT = {0: "a person", 1: "a hat", 2: "glasses", 3: "a mask", 4: "a watch", 5: "a phone", 6: "an umbrella", 7: "a magnifying glass",
         8: "an evidence marker", 9: "a cini", 10: "a vase", 11: "a framed picture", 12: "a safe", 13: "a case file", 14: "a letter",
