@@ -204,11 +204,32 @@
   <aside class="notes">Press → for each step. Generate scenes with ComfyUI on two DGX Spark boxes, auto-label with SAM 3 and a vision-language model as a second opinion, train YOLO26n with Ultralytics, export to ONNX and run it in the browser with WebGPU. (10:20-11:00)</aside>
 </section>
 
+<!-- ================================================================== 11b. THE SECOND WAY -->
+<section class="slide dossier ch3" data-title="The Second Way: Ultralytics Platform" data-min="10.7">
+  <div class="folder">
+    <div class="tab">THE SECOND WAY</div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#04</b></span><span>ULTRALYTICS PLATFORM · VLM</span></div>
+    <h2 class="a" style="--d:.2;margin-top:20px">No GPU? Forge and label in the browser</h2>
+    <div class="chain second">
+      <div class="link a" style="--d:.4"><i>📷</i><b>A few real photos</b><span>of your own scene</span></div><i class="arrow a fade" style="--d:.6"></i>
+      <div class="link gpu a" style="--d:.7"><i>🪄</i><b>Generate similar images</b><span>Ultralytics Image 4B · up to 16 per photo</span></div><i class="arrow a fade" style="--d:.9"></i>
+      <div class="link gpu a" style="--d:1"><i>🤖</i><b>Ultralytics VLM</b><span>type “tiny key”, get boxes · no training</span></div><i class="arrow a fade" style="--d:1.2"></i>
+      <div class="link a" style="--d:1.3"><i>✅</i><b>Smart Annotation</b><span>you review, then train YOLO</span></div>
+    </div>
+    <div class="versus">
+      <div class="side a" style="--d:1.6"><h3>Tonight's way</h3><p>ComfyUI + SAM 3 + Qwen3-VL on two DGX Spark</p><ul><li>full control of every scene</li><li>3,399 images overnight</li><li>you run the GPUs</li></ul></div>
+      <div class="side plat a" style="--d:1.8"><h3>The second way</h3><p>Ultralytics Platform in a browser tab</p><ul><li>start from a handful of real photos</li><li>the VLM does the first labeling pass</li><li>a first dataset in minutes</li></ul></div>
+    </div>
+    <p class="frag privacy">Same detective at the end: <em class="hl">a YOLO model you can export anywhere.</em></p>
+  </div>
+  <aside class="notes">Not everyone has two DGX Sparks. The second way runs in a browser: upload a few real photos to Ultralytics Platform, right-click and Generate similar images makes up to 16 look-alike scenes each. Then Ultralytics VLM labels them from a text prompt with no training, open vocabulary, and you review the boxes in Smart Annotation before training. (10:40-11:00)</aside>
+</section>
+
 <!-- ================================================================== 12. COMFYUI LAYOUT -->
 <section class="slide dossier ch3" data-title="ComfyUI Layout Prompts" data-min="11" data-hook="layout">
   <div class="folder">
     <div class="tab">FORGERY WORKSHOP</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#04</b></span><span>COMFYUI · MOSS-IMAGE</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#05</b></span><span>COMFYUI · MOSS-IMAGE</span></div>
     <h2 class="a" style="--d:.2;margin-top:20px">Prompting with a floor plan</h2>
     <div class="cols" style="gap:50px">
       <div class="code a" data-file="layout prompt" style="--d:.4;font-size:21px;width:760px;line-height:1.5" id="layout-json"></div>
@@ -234,7 +255,7 @@
 <section class="slide dossier ch3" data-title="Hard Negatives" data-min="12.75">
   <div class="folder">
     <div class="tab">SILVER BLAZE</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#05</b></span><span>HARD NEGATIVES</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#06</b></span><span>HARD NEGATIVES</span></div>
     <div class="cols" style="margin-top:28px">
       <div style="width:700px">
         <p class="kicker a" style="--d:.2">The curious incident</p>
@@ -253,7 +274,7 @@
 <section class="slide dossier ch3" data-title="Auto-Annotation" data-min="13.25" data-hook="vlm">
   <div class="folder">
     <div class="tab">FORENSIC LAB</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#06</b></span><span>SAM 3 · QWEN3-VL</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#07</b></span><span>SAM 3 · QWEN3-VL</span></div>
     <h2 class="a" style="--d:.2;margin-top:20px">Two experts label every image</h2>
     <div class="lab">
       <div class="labstep a" style="--d:.4"><b>1</b><h3>SAM 3</h3><p>27 text prompts, like <code>"yellow numbered tent card"</code>, return masks and boxes for all 18 classes</p></div>
@@ -264,27 +285,6 @@
     <p class="labstats frag" id="labstats"></p>
   </div>
   <aside class="notes">SAM 3 finds objects from short text prompts. Confident boxes are kept. Borderline ones get a second opinion: we crop the box with context, draw it in red, and ask Qwen3-VL a yes or no question. Çini versus plain vase is decided by colour first, and the VLM breaks ties. Then I checked sample grids by eye before training. (13:15-14:00)</aside>
-</section>
-
-<!-- ================================================================== 15b. THE SECOND WAY -->
-<section class="slide dossier ch3" data-title="The Second Way: Ultralytics Platform" data-min="13.75">
-  <div class="folder">
-    <div class="tab">THE SECOND WAY</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#07</b></span><span>ULTRALYTICS PLATFORM · VLM</span></div>
-    <h2 class="a" style="--d:.2;margin-top:20px">No GPU? Forge and label in the browser</h2>
-    <div class="chain second">
-      <div class="link a" style="--d:.4"><i>📷</i><b>A few real photos</b><span>of your own scene</span></div><i class="arrow a fade" style="--d:.6"></i>
-      <div class="link gpu a" style="--d:.7"><i>🪄</i><b>Generate similar images</b><span>Ultralytics Image 4B · up to 16 per photo</span></div><i class="arrow a fade" style="--d:.9"></i>
-      <div class="link gpu a" style="--d:1"><i>🤖</i><b>Ultralytics VLM</b><span>type “tiny key”, get boxes · no training</span></div><i class="arrow a fade" style="--d:1.2"></i>
-      <div class="link a" style="--d:1.3"><i>✅</i><b>Smart Annotation</b><span>you review, then train YOLO</span></div>
-    </div>
-    <div class="versus">
-      <div class="side a" style="--d:1.6"><h3>Tonight's way</h3><p>ComfyUI + SAM 3 + Qwen3-VL on two DGX Spark</p><ul><li>full control of every scene</li><li>3,399 images overnight</li><li>you run the GPUs</li></ul></div>
-      <div class="side plat a" style="--d:1.8"><h3>The second way</h3><p>Ultralytics Platform in a browser tab</p><ul><li>start from a handful of real photos</li><li>the VLM does the first labeling pass</li><li>a first dataset in minutes</li></ul></div>
-    </div>
-    <p class="frag privacy">Same detective at the end: <em class="hl">a YOLO model you can export anywhere.</em></p>
-  </div>
-  <aside class="notes">Not everyone has two DGX Sparks. The second way runs in a browser: upload a few real photos to Ultralytics Platform, right-click and Generate similar images makes up to 16 look-alike scenes each. Then Ultralytics VLM labels them from a text prompt with no training, open vocabulary, and you review the boxes in Smart Annotation before training. (13:45-14:00)</aside>
 </section>
 
 <!-- ================================================================== 16. DATASET REPORT -->

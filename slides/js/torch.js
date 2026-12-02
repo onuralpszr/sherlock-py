@@ -35,17 +35,20 @@
     last = cur;
     if (old) {
       old.classList.add("leaving");
-      if (slides[cur].classList.contains("night")) old.classList.add("under");  // stays solid under the iris
+      old.classList.add("under");  // stays solid under the next slide while it comes in
       clearTimeout(old.leaveT);
       old.leaveT = setTimeout(() => old.classList.remove("leaving", "under"), 1100);
     }
     progress?.classList.remove("walk"); void progress.offsetWidth; progress?.classList.add("walk");
   }).observe(document.getElementById("stage"), { subtree: true, attributes: true, attributeFilter: ["class"] });
-  // W: weather off and on (rain and lightning), remembered for next time; ?calm starts with it off
-  if (/[?&]calm\b/.test(location.search) || localStorage.getItem("sherlock-calm") === "1") html.classList.add("calm");
+  // W: weather on and off (rain and lightning), remembered for next time
+  // weather is off unless you ask for it (W, or ?weather), so nothing moves on a still slide by default
+  if (/[?&]iris\b/.test(location.search)) html.classList.add("iris");
+  const on = /[?&]weather\b/.test(location.search) || (!/[?&]calm\b/.test(location.search) && localStorage.getItem("sherlock-weather") === "1");
+  if (!on) html.classList.add("calm");
   addEventListener("keydown", e => {
     if (e.key.toLowerCase() !== "w" || e.metaKey || e.ctrlKey || e.target.closest?.("input")) return;
-    localStorage.setItem("sherlock-calm", html.classList.toggle("calm") ? "1" : "0");
+    localStorage.setItem("sherlock-weather", html.classList.toggle("calm") ? "0" : "1");
   });
   if (window.deckPhone) return;
 

@@ -62,8 +62,8 @@ body { font-family: var(--serif); color: var(--paper); -webkit-font-smoothing: a
 .fog i:nth-child(3) { background-image: radial-gradient(60% 18% at 50% 95%, rgba(200, 205, 212, .2), transparent 70%); animation: drift 160s linear infinite; }
 @keyframes drift { from { transform: translate3d(-12%, 0, 0); } 50% { transform: translate3d(0, -2%, 0); } to { transform: translate3d(-12%, 0, 0); } }
 .gaslight { position: absolute; width: 700px; height: 700px; right: -120px; top: -160px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(226, 189, 120, .28), rgba(195, 149, 74, .08) 40%, transparent 70%); animation: flicker 6s ease-in-out infinite; }
-@keyframes flicker { 0%, 100% { opacity: .9; } 45% { opacity: 1; } 50% { opacity: .78; } 55% { opacity: .96; } 70% { opacity: .86; } }
+  background: radial-gradient(circle, rgba(226, 189, 120, .28), rgba(195, 149, 74, .08) 40%, transparent 70%); animation: flicker 9s ease-in-out infinite; }
+@keyframes flicker { 0%, 100% { opacity: .88; } 50% { opacity: 1; } }  /* a slow gas-lamp glow, no sudden steps */
 .slide > :not(.fog):not(.gaslight):not(.stamp):not(.skyline):not(.lens):not(.gdg) { position: relative; z-index: 1; }
 .slide > .fog, .slide > .gaslight { position: absolute; }
 

@@ -2,12 +2,14 @@
    progress. Kept apart from deck.css so it is easy to tone down. ?static turns all of it off. */
 
 /* night slides open like a magnifier iris, from where the last click was (or the centre) */
-html:not(.static) .slide.night.active { animation: iris 1s cubic-bezier(.65, 0, .25, 1) both; opacity: 1; transition: none; }
+/* the iris is optional (?iris): it reads as a dark flash on some screens. backwards fill: no clip-path is left once it is open */
+html.iris:not(.static) .slide.night.active { animation: iris 1s cubic-bezier(.65, 0, .25, 1) backwards; opacity: 1; transition: none; }
 @keyframes iris {
   from { clip-path: circle(0% at var(--ix, 50%) var(--iy, 50%)); }
   to { clip-path: circle(150% at var(--ix, 50%) var(--iy, 50%)); }
 }
-/* the previous slide stays under the iris instead of fading to black first */
+/* the previous slide stays solid underneath while the next one fades in on top (or opens with the iris), so the
+   screen never dips to the dark background in the middle of a change */
 html:not(.static) .slide.under { visibility: visible; opacity: 1; z-index: 1; transition: none; }
 /* the slide you just left keeps its text and pictures while the next one comes in: every ".slide.active X" rule also
    matches ".slide.leaving X" (torch.js), and the paused animations hold their last frame. Without it they vanish in one frame. */
@@ -21,8 +23,6 @@ html:not(.static) .slide.dossier:is(.active, .leaving) .folder { animation: file
   78% { transform: translateY(2px) rotate(-.15deg); }
   100% { transform: none; }
 }
-html:not(.static) .slide.dossier.active { animation: deskdim .95s ease both; }
-@keyframes deskdim { from { background-color: #000; } }
 
 /* chapter numbers are typed, letter by letter, with a caret */
 .chapter .chno .ch { opacity: 0; }

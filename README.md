@@ -64,7 +64,7 @@ python -m http.server
 | `M` / `C` | live slide: model (Sherlock, Pose, Both) / source (Webcam, Evidence, CCTV) |
 | `T` | plot twist slide: whole image vs tiled inference (`→` also reveals the tiled result) |
 | `L` | detective torch: the room goes dark and a spotlight follows the mouse (wheel changes its size) |
-| `W` | weather on or off (rain and lightning on the night slides), remembered; `?calm` starts with it off |
+| `W` | weather on or off (rain and lightning on the night slides), off by default and remembered; `?weather` starts with it on, `?iris` opens dark slides with a magnifier iris |
 
 URL options for the live slide: `?src=evidence` or `?src=cctv` starts without the webcam, `?model=both`,
 `?device=cpu` or `?device=webgpu` forces the backend, `?static` shows every slide fully built (for screenshots or PDF).
