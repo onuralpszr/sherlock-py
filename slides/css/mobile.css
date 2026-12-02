@@ -1,0 +1,53 @@
+/* Sherlock.py deck on phones (html.phone from deck.js). Landscape: the slide fills the screen with a bar that hides.
+   Portrait: the slide on top, the story of the slide below it, a bar at the bottom. */
+#mtop, #mpanel, #mnav, #mlive { display: none; }
+
+html.phone { touch-action: manipulation; }
+/* a fixed stage does not widen the page, so the phone keeps its real width (the 1920 px box is only scaled visually) */
+html.phone #stage { position: fixed; }
+html.phone #hint, html.phone #clock, html.phone #pace { display: none !important; }
+html.phone #overview { padding: 16px; }
+html.phone #overview.on { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+html.phone.portrait #overview.on { grid-template-columns: repeat(2, 1fr); }
+html.phone #overview button { font-size: 14px; padding: 10px; }
+
+/* bottom bar */
+html.phone #mnav { display: flex; position: fixed; z-index: 70; left: 50%; transform: translateX(-50%); gap: 4px; padding: 6px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(12, 15, 19, .88); border: 1px solid rgba(195, 149, 74, .45);
+  border-radius: 999px; backdrop-filter: blur(6px); transition: opacity .4s, transform .4s; }
+#mnav button, #mnav a { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: 0; background: none;
+  color: var(--brass-hi); cursor: pointer; }
+#mnav button:active, #mnav a:active { background: rgba(195, 149, 74, .25); }
+#mnav svg, .mkit svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#mnav #mprev, #mnav #mnext { background: rgba(195, 149, 74, .16); }
+
+/* landscape: bar fades away, a tap in the middle of the slide brings it back */
+html.phone:not(.portrait):not(.mnav-on) #mnav { opacity: 0; transform: translate(-50%, 12px); pointer-events: none; }
+
+/* the field-kit button */
+.mkit { display: none; align-items: center; justify-content: center; gap: 10px; text-decoration: none; font: 600 16px var(--mono);
+  color: #14100b; background: var(--brass-hi); border-radius: 12px; padding: 13px 18px; box-shadow: 0 6px 20px rgba(0, 0, 0, .45); }
+html.phone.on-live #mpanel .mkit { display: flex; margin-top: 14px; }
+html.phone:not(.portrait).on-live #mlive { display: flex; position: fixed; z-index: 69; right: calc(16px + env(safe-area-inset-right, 0px));
+  top: calc(14px + env(safe-area-inset-top, 0px)); animation: kitpulse 2.4s ease-in-out infinite; }
+@keyframes kitpulse { 50% { box-shadow: 0 0 0 8px rgba(226, 189, 120, .25), 0 6px 20px rgba(0, 0, 0, .45); } }
+
+/* portrait */
+html.phone.portrait body { background: var(--night); }
+html.phone.portrait #stage { box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+html.phone.portrait #mtop { display: flex; position: fixed; top: 0; left: 0; right: 0; z-index: 60; align-items: center; justify-content: space-between;
+  height: calc(58px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 18px 0; font: 14px var(--mono); color: #a59674; }
+#mtop .brand { font: 800 22px var(--serif-display); color: var(--brass-hi); }
+#mtop .brand b { font: 600 17px var(--mono); color: var(--scan); }
+html.phone.portrait #progress { bottom: auto; top: calc(58px + env(safe-area-inset-top, 0px) + 56.25vw); height: 3px; }
+html.phone.portrait #mpanel { display: block; position: fixed; z-index: 55; left: 0; right: 0; overflow-y: auto;
+  top: calc(58px + env(safe-area-inset-top, 0px) + 56.25vw + 3px);
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px)); padding: 18px 20px 24px; color: var(--paper);
+  background: linear-gradient(var(--night-2), var(--night)); }
+#mpanel .mkicker { font: 12px var(--type); letter-spacing: .2em; text-transform: uppercase; color: var(--brass); margin-bottom: 6px; }
+#mpanel h2 { font: 800 26px/1.15 var(--serif-display); color: var(--paper); margin-bottom: 12px; }
+#mpanel p#mnote { font: 19px/1.5 var(--serif); color: #d8cdb5; }
+#mpanel p#mnote:empty { display: none; }
+
+/* very small landscape screens: keep the bar compact */
+@media (max-height: 380px) { #mnav button, #mnav a { width: 40px; height: 40px; } }

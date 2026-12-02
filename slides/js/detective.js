@@ -1,0 +1,392 @@
+/* Sherlock.py field kit: a magnifying-glass detective game for phones (works on laptops too).
+   The scene is dark at the corners and the dark creeps in until you find the next clue; detections only show under
+   the lens. Same model and @ultralytics/yolo package as the slides, all on the device (WebGPU, or wasm on CPU).
+   URL options: ?mode=lens|torch|full&goal=3&zoom=2.5&dusk=10&src=photos&device=cpu, saved settings live in localStorage. */
+import { YOLO } from "../vendor/yolo/dist/index.js";
+
+const D = window.DECK || {};
+const CLASSES = D.classes || ["person", "hat", "glasses", "suspect_mask", "wristwatch", "phone", "umbrella", "magnifying_glass", "evidence_marker",
+  "stolen_cini", "vase", "framed_picture", "safe", "case_file", "letter", "footprint", "fingerprint", "tiny_key"];
+const COLORS = D.colors || ["#5b84c4", "#c4553f", "#d8a83c", "#5f9b6c", "#e2bd78", "#62d6e3", "#9b7bc4", "#c3954a", "#f2c94c", "#2fb5c8",
+  "#b08968", "#7d8fd8", "#d06a8c", "#d9a35a", "#8fbf7a", "#a1785a", "#e07a6a", "#7fe3ee"];
+const MODEL_URL = D.models?.sherlock || "models/sherlock-yolo26n.onnx";
+const PHOTOS = D.demo?.evidence?.length ? D.demo.evidence : [];
+const QUOTES = ["Elementary!", "You see, but you do not observe.", "The game is afoot.", "There is nothing more deceptive than an obvious fact.",
+  "Data! Data! Data! I can't make bricks without clay.", "It is a capital mistake to theorize before one has data."];
+
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const canvas = $("view"), ctx = canvas.getContext("2d");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ------------------------------------------------------------------ settings */
+const DEFAULTS = { mode: "lens", lens: 0.42, zoom: 2, gloom: 0.85, dusk: 14, conf: 0.45, goal: 5, camera: "environment",
+  labels: true, buzz: true, sound: true, noir: false };
+const KEY = "sherlock-field-kit";
+let S = { ...DEFAULTS };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { /* fresh start */ }
+for (const k in DEFAULTS) if (Q.has(k)) {  // URL wins, handy for a QR code on the slides
+  const v = Q.get(k), d = DEFAULTS[k];
+  S[k] = typeof d === "number" ? (+v || d) : typeof d === "boolean" ? !["0", "false", "off"].includes(v) : v;
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
+
+/* ------------------------------------------------------------------ model (WebGPU when there is a real GPU) */
+let device = "cpu", model = null, lastMs = 0;
+const say = t => { $("status").textContent = t || ""; };
+async function pickDevice() {
+  const forced = Q.get("device");
+  if (forced === "cpu" || forced === "webgpu") return forced;
+  try {
+    const a = navigator.gpu && await navigator.gpu.requestAdapter();
+    if (!a) return "cpu";
+    const soft = a.isFallbackAdapter || a.info?.isFallbackAdapter || /swiftshader/i.test(a.info?.architecture || "");
+    return soft ? "cpu" : "webgpu";
+  } catch { return "cpu"; }
+}
+const modelReady = (async () => {
+  device = await pickDevice();
+  try { model = await YOLO.load(MODEL_URL, { device }); }
+  catch (e) {
+    if (device !== "webgpu") throw e;
+    device = "cpu"; model = await YOLO.load(MODEL_URL, { device });  // some phone GPUs refuse a shader, CPU still works
+  }
+  showDevice();
+  return model;
+})();
+modelReady.catch(e => { console.error(e); say("The detective could not load the model. " + (location.protocol === "file:" ? "Open this page over http." : "The first visit needs internet.")); });
+const showDevice = () => { $("device").textContent = `model ${MODEL_URL.split("/").pop()} · ${device === "webgpu" ? "WebGPU" : "CPU (wasm)"}${lastMs ? ` · ${lastMs.toFixed(0)} ms per look` : ""}`; };
+
+/* ------------------------------------------------------------------ sources: camera or the evidence photos */
+const video = Object.assign(document.createElement("video"), { muted: true, playsInline: true, autoplay: true });
+video.setAttribute("playsinline", "");
+let src = null, stream = null, photo = null, photoIdx = 0, photoSeen = -1;
+const stopCam = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; };
+async function openCam() {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error(isSecureContext ? "This browser cannot open the camera." : "The camera needs an https link (or localhost).");
+  stopCam();
+  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: S.camera }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  video.srcObject = stream;
+  await video.play();
+  src = "cam"; boxes = [];
+  $("next-photo").hidden = true;
+}
+const bitmaps = {};
+const loadImg = url => bitmaps[url] ??= fetch(url).then(r => r.blob()).then(b => createImageBitmap(b));
+async function openPhoto(i) {
+  if (!PHOTOS.length) throw new Error("No evidence photos in this build.");
+  stopCam();
+  photoIdx = (i + PHOTOS.length) % PHOTOS.length;
+  photo = await loadImg(PHOTOS[photoIdx]);
+  src = "photos"; boxes = []; photoSeen = -1;
+  $("next-photo").hidden = false;
+  loadImg(PHOTOS[(photoIdx + 1) % PHOTOS.length]);  // warm the next one
+}
+const frame = () => src === "cam" ? video : photo;
+const frameSize = () => src === "cam" ? [video.videoWidth, video.videoHeight] : photo ? [photo.width, photo.height] : [0, 0];
+
+/* ------------------------------------------------------------------ detection loop */
+let boxes = [], running = false;
+const grab = document.createElement("canvas"), gctx = grab.getContext("2d");
+async function detectLoop() {
+  await modelReady.catch(() => null);
+  while (running) {
+    const [fw, fh] = frameSize();
+    if (!model || !fw || (src === "photos" && photoSeen === photoIdx)) { await sleep(120); continue; }
+    const t0 = performance.now(), seen = photoIdx, was = src;
+    let inp = frame(), back = 1;
+    if (src === "cam") {  // a smaller copy keeps phones fast; boxes are scaled back to the video size
+      const s = Math.min(1, 960 / Math.max(fw, fh));
+      grab.width = Math.round(fw * s); grab.height = Math.round(fh * s);
+      gctx.drawImage(video, 0, 0, grab.width, grab.height);
+      inp = grab; back = 1 / s;
+    }
+    try {
+      const r = await model.predict(inp, { conf: 0.25 });
+      if (src !== was || (src === "photos" && seen !== photoIdx)) continue;  // the source changed while we looked
+      boxes = r.boxes.map(b => ({ cls: b.cls, name: b.name || CLASSES[b.cls], conf: b.conf, x1: b.x1 * back, y1: b.y1 * back, x2: b.x2 * back, y2: b.y2 * back }));
+      if (src === "photos") photoSeen = seen;
+      lastMs = performance.now() - t0; showDevice();
+      say("");
+    } catch (e) { console.error(e); say("The magnifier fogged up: " + (e.message || e)); await sleep(1000); }
+    await sleep(src === "cam" ? 15 : 100);
+  }
+}
+
+/* ------------------------------------------------------------------ the lens */
+let W = 0, H = 0, dpr = 1;
+const lens = { x: 0, y: 0, tx: 0, ty: 0, placed: false };
+const lensR = () => Math.min(W, H) * S.lens / 2;
+function resize() {
+  dpr = Math.min(2, devicePixelRatio || 1);
+  const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+  if (w === W && h === H) return;
+  canvas.width = W = w; canvas.height = H = h;
+  if (!lens.placed) { lens.x = lens.tx = W / 2; lens.y = lens.ty = H * 0.46; }
+}
+let lastTap = 0, lastTapX = 0, lastTapY = 0, hinting = false;
+canvas.addEventListener("pointerdown", e => {
+  const now = performance.now(), x = e.clientX * dpr, y = e.clientY * dpr;
+  if (now - lastTap < 320 && Math.hypot(x - lastTapX, y - lastTapY) < 60 * dpr) { lastTap = 0; hinting = true; holmesHint(); return; }
+  hinting = false;
+  lastTap = now; lastTapX = x; lastTapY = y;
+  moveLens(e);
+});
+canvas.addEventListener("pointermove", e => { if (!hinting && (e.pointerType === "mouse" || e.buttons)) moveLens(e); });
+canvas.addEventListener("pointerup", () => { hinting = false; });
+function moveLens(e) {
+  // a finger hides what is under it, so the glass sits a little above the touch point
+  const lift = e.pointerType === "touch" ? lensR() * 0.75 : 0;
+  lens.tx = e.clientX * dpr; lens.ty = Math.max(lensR() * 0.4, e.clientY * dpr - lift); lens.placed = true;
+}
+
+/* ------------------------------------------------------------------ casebook, stamps, sound */
+const found = new Map();
+let lastFind = performance.now(), closedShown = false, startT = performance.now();
+let audio = null;
+function chime(notes = [659, 988]) {
+  if (!S.sound) return;
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    const t = audio.currentTime;
+    notes.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), at = t + i * 0.09;
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.16, at + 0.01); g.gain.exponentialRampToValueAtTime(0.001, at + 0.45);
+      o.connect(g).connect(audio.destination); o.start(at); o.stop(at + 0.5);
+    });
+  } catch { /* no audio, no problem */ }
+}
+let toastT = 0;
+function toast(t, ms = 2400) {
+  const el = $("toast"); el.textContent = t; el.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), ms);
+}
+function stamp(title, sub) {
+  const el = $("stamp");
+  el.innerHTML = `${title}<small>${sub}</small>`;
+  el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+}
+function snapshot(b) {
+  const c = document.createElement("canvas"), s = 72;
+  c.width = c.height = s;
+  const w = b.x2 - b.x1, h = b.y2 - b.y1, side = Math.max(w, h) * 1.15, cx = (b.x1 + b.x2) / 2, cy = (b.y1 + b.y2) / 2;
+  c.getContext("2d").drawImage(frame(), cx - side / 2, cy - side / 2, side, side, 0, 0, s, s);
+  return c.toDataURL("image/jpeg", 0.8);
+}
+const clueChip = (cls, f) => `<span class="clue" style="--c:${COLORS[cls % COLORS.length]}"><img src="${f.thumb}" alt="">${CLASSES[cls]}</span>`;
+function renderCasebook() {
+  $("found-n").textContent = found.size; $("goal-n").textContent = Math.min(S.goal, CLASSES.length);
+  $("clues").innerHTML = [...found].reverse().map(([c, f]) => clueChip(c, f)).join("");
+}
+function discover(b) {
+  found.set(b.cls, { conf: b.conf, thumb: snapshot(b), t: performance.now() });
+  lastFind = performance.now();
+  stamp("Clue found", `${b.name} · ${(b.conf * 100).toFixed(0)}%`);
+  if (S.buzz) navigator.vibrate?.([40, 40, 90]);
+  chime();
+  renderCasebook();
+  if (!closedShown && found.size >= Math.min(S.goal, CLASSES.length)) { closedShown = true; setTimeout(closeCase, 1400); }
+}
+function closeCase() {
+  const secs = Math.round((performance.now() - startT) / 1000);
+  $("closed-text").textContent = `${found.size} clue${found.size > 1 ? "s" : ""} in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}. The thief never stood a chance against a 2.5 million parameter detective.`;
+  $("closed-clues").innerHTML = [...found].map(([c, f]) => clueChip(c, f)).join("");
+  $("closed").classList.add("on");
+  if (S.buzz) navigator.vibrate?.([60, 60, 60, 60, 200]);
+  chime([523, 659, 784, 1047]);
+}
+function newCase() {
+  found.clear(); closedShown = false; lastFind = startT = performance.now();
+  renderCasebook(); $("closed").classList.remove("on");
+}
+
+/* easter eggs: double-tap asks Holmes for a hint, five taps on the title switch to noir film */
+function holmesHint() {
+  const R = lensR(), m = mapping();
+  if (!m) return;
+  const cands = boxes.filter(b => b.conf >= 0.3 && !found.has(b.cls)).map(b => ({ b, x: m.x((b.x1 + b.x2) / 2), y: m.y((b.y1 + b.y2) / 2) }))
+    .filter(p => src === "photos" || (p.x > 0 && p.y > 0 && p.x < W && p.y < H));
+  if (!cands.length) { toast("Nothing new here, Watson. Try another angle."); return; }
+  cands.sort((a, b) => Math.hypot(a.x - lens.x, a.y - lens.y) - Math.hypot(b.x - lens.x, b.y - lens.y));
+  let { x, y, b } = cands[0];
+  if (src === "photos") {  // the photo pans with the lens: this is where the lens and that clue meet
+    x = (b.x1 + b.x2) / 2 * W / m.fw; y = (b.y1 + b.y2) / 2 * H / m.fh;
+  }
+  lens.tx = x; lens.ty = Math.max(R * 0.4, y); lens.placed = true;
+  toast(QUOTES[Math.floor(Math.random() * QUOTES.length)]);
+}
+let brandTaps = [];
+$("brand").addEventListener("click", () => {
+  const now = performance.now();
+  brandTaps = brandTaps.filter(t => now - t < 2500).concat(now);
+  if (brandTaps.length >= 5) {
+    brandTaps = []; S.noir = !S.noir; save(); syncSettings();
+    toast(S.noir ? "Noir film on. Welcome to 1891." : "Back to colour.");
+    chime(S.noir ? [392, 330, 262] : [523, 659]);
+  }
+});
+
+/* ------------------------------------------------------------------ drawing */
+// frame -> screen: the scene fills the screen. A photo that is wider (or taller) than the screen pans with the lens,
+// so moving the glass to the edge shows that side of the photo (a portrait phone still sees the whole landscape photo).
+function mapping() {
+  const [fw, fh] = frameSize();
+  if (!fw) return null;
+  const k = Math.max(W / fw, H / fh);
+  let ox = (W - fw * k) / 2, oy = (H - fh * k) / 2;
+  if (src === "photos") {
+    const fx = Math.min(1, Math.max(0, lens.x / W)), fy = Math.min(1, Math.max(0, lens.y / H));
+    ox = (W - fw * k) * fx; oy = (H - fh * k) * fy;
+  }
+  return { k, ox, oy, fw, fh, x: v => ox + v * k, y: v => oy + v * k };
+}
+function drawFrame(m) {
+  ctx.save();
+  if (S.noir) ctx.filter = "grayscale(1) sepia(.35) contrast(1.15) brightness(.92)";
+  if (src === "cam" && S.camera === "user") { ctx.translate(W, 0); ctx.scale(-1, 1); }  // selfie camera feels natural mirrored
+  ctx.drawImage(frame(), m.ox, m.oy, m.fw * m.k, m.fh * m.k);
+  ctx.restore();
+}
+const hex2rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+function drawBox(b, m, z = 1) {
+  const mirror = src === "cam" && S.camera === "user";
+  let x1 = m.x(b.x1), x2 = m.x(b.x2);
+  if (mirror) [x1, x2] = [W - x2, W - x1];
+  const y1 = m.y(b.y1), y2 = m.y(b.y2), w = x2 - x1, h = y2 - y1;
+  const c = COLORS[b.cls % COLORS.length], lw = 2.6 * dpr / z, fs = 13 * dpr / z, k = Math.min(w, h) * 0.28;
+  ctx.strokeStyle = hex2rgba(c, 0.5); ctx.lineWidth = lw * 0.6; ctx.strokeRect(x1, y1, w, h);
+  ctx.fillStyle = hex2rgba(c, 0.1); ctx.fillRect(x1, y1, w, h);
+  ctx.strokeStyle = c; ctx.lineWidth = lw * 1.5; ctx.lineCap = "square";
+  ctx.beginPath();
+  ctx.moveTo(x1, y1 + k); ctx.lineTo(x1, y1); ctx.lineTo(x1 + k, y1);
+  ctx.moveTo(x2 - k, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + k);
+  ctx.moveTo(x2, y2 - k); ctx.lineTo(x2, y2); ctx.lineTo(x2 - k, y2);
+  ctx.moveTo(x1 + k, y2); ctx.lineTo(x1, y2); ctx.lineTo(x1, y2 - k);
+  ctx.stroke();
+  if (S.labels) {
+    ctx.font = `600 ${fs}px "JetBrains Mono", monospace`; ctx.textBaseline = "top";
+    const t = `${b.name} ${(b.conf * 100).toFixed(0)}%`, tw = ctx.measureText(t).width + fs * 0.8, th = fs * 1.45;
+    const ty = y1 - th < 0 ? y1 : y1 - th;
+    ctx.fillStyle = c; ctx.fillRect(x1 - lw * 0.75, ty, tw, th);
+    ctx.fillStyle = "#14100b"; ctx.fillText(t, x1 - lw * 0.75 + fs * 0.4, ty + fs * 0.22);
+  }
+  return { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+}
+function drawLensRim(R) {
+  const { x, y } = lens, lw = Math.max(6, R * 0.075);
+  ctx.save();
+  // handle, down and to the right
+  const a = Math.PI / 4, hx = x + Math.cos(a) * (R + lw * 0.4), hy = y + Math.sin(a) * (R + lw * 0.4);
+  ctx.lineCap = "round"; ctx.strokeStyle = "#4a2f1c"; ctx.lineWidth = lw * 1.9;
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(a) * R * 0.85, hy + Math.sin(a) * R * 0.85); ctx.stroke();
+  ctx.strokeStyle = "#7a4f2c"; ctx.lineWidth = lw * 1.1; ctx.stroke();
+  // brass ring
+  const g = ctx.createLinearGradient(x - R, y - R, x + R, y + R);
+  g.addColorStop(0, "#f0d28c"); g.addColorStop(0.45, "#c3954a"); g.addColorStop(1, "#7d5a26");
+  ctx.strokeStyle = g; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.arc(x, y, R + lw / 2, 0, Math.PI * 2); ctx.stroke();
+  // glass sheen
+  const s = ctx.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.05, x, y, R);
+  s.addColorStop(0, "rgba(255,255,255,.22)"); s.addColorStop(0.35, "rgba(255,255,255,.04)"); s.addColorStop(1, "rgba(98,214,227,.08)");
+  ctx.fillStyle = s; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function draw(now) {
+  requestAnimationFrame(draw);
+  resize();
+  ctx.fillStyle = "#050607"; ctx.fillRect(0, 0, W, H);
+  const m = src && mapping();
+  if (!m) return;
+  drawFrame(m);
+  const shown = boxes.filter(b => b.conf >= S.conf);
+
+  if (S.mode === "full") {  // presenter mode: every clue, no darkness
+    shown.forEach(b => { drawBox(b, m); if (!found.has(b.cls)) discover(b); });
+    return;
+  }
+  const R = lensR(), z = S.mode === "lens" ? S.zoom : 1;
+  lens.x += (lens.tx - lens.x) * 0.3; lens.y += (lens.ty - lens.y) * 0.3;
+
+  // the night: darkest in the corners, creeping toward the lens until the next clue is found
+  const creep = Math.min(1, (now - lastFind) / (S.dusk * 1000)), far = Math.hypot(W, H);
+  const outer = S.gloom * (0.4 + 0.6 * creep), reach = far - (far - R * 1.35) * creep;
+  const g = ctx.createRadialGradient(lens.x, lens.y, R, lens.x, lens.y, Math.max(R * 1.36, reach));
+  g.addColorStop(0, `rgba(4,5,7,${outer * 0.25})`); g.addColorStop(1, `rgba(4,5,7,${outer})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const since = now - lastFind;
+  if (since < 700 && found.size) { ctx.fillStyle = `rgba(255,236,190,${0.22 * (1 - since / 700)})`; ctx.fillRect(0, 0, W, H); }
+
+  // under the glass: the scene magnified, with the clues
+  ctx.save();
+  ctx.beginPath(); ctx.arc(lens.x, lens.y, R, 0, Math.PI * 2); ctx.clip();
+  ctx.translate(lens.x, lens.y); ctx.scale(z, z); ctx.translate(-lens.x, -lens.y);
+  drawFrame(m);
+  for (const b of shown) {
+    const mirror = src === "cam" && S.camera === "user";
+    let cx = m.x((b.x1 + b.x2) / 2); if (mirror) cx = W - cx;
+    const cy = m.y((b.y1 + b.y2) / 2), d = Math.hypot(cx - lens.x, cy - lens.y);
+    if (d > R / z + Math.max(m.k * (b.x2 - b.x1), m.k * (b.y2 - b.y1)) / 2) continue;  // not under the glass at all
+    drawBox(b, m, z);
+    if (d < R / z * 0.85 && !found.has(b.cls)) discover(b);  // its centre is under the glass: found
+  }
+  ctx.restore();
+  drawLensRim(R);
+}
+
+/* ------------------------------------------------------------------ settings sheet */
+const fmt = { lens: v => `${Math.round(v * 100)}%`, zoom: v => `${v}×`, gloom: v => `${Math.round(v * 100)}%`, dusk: v => `${v} s`, conf: v => v.toFixed(2) };
+function syncSettings() {
+  document.querySelectorAll(".seg").forEach(seg => seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", String(S[seg.dataset.key]) === b.dataset.v)));
+  document.querySelectorAll("#settings input[type=range]").forEach(i => { i.value = S[i.dataset.key]; });
+  document.querySelectorAll("#settings output").forEach(o => { o.textContent = fmt[o.dataset.for](S[o.dataset.for]); });
+  document.querySelectorAll("#settings input[type=checkbox]").forEach(i => { i.checked = !!S[i.dataset.key]; });
+  renderCasebook();
+}
+document.querySelectorAll(".seg").forEach(seg => seg.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const k = seg.dataset.key;
+  S[k] = typeof DEFAULTS[k] === "number" ? +b.dataset.v : b.dataset.v;
+  save(); syncSettings();
+  if (k === "camera" && src === "cam") openCam().catch(err => toast(err.message || String(err)));
+  if (k === "goal" && found.size < S.goal) closedShown = false;
+}));
+document.querySelectorAll("#settings input").forEach(i => i.addEventListener("input", () => {
+  S[i.dataset.key] = i.type === "checkbox" ? i.checked : +i.value;
+  save(); syncSettings();
+}));
+$("gear").onclick = () => { syncSettings(); showDevice(); $("settings").classList.add("on"); };
+$("close-set").onclick = () => $("settings").classList.remove("on");
+$("settings").addEventListener("click", e => { if (e.target.id === "settings") $("settings").classList.remove("on"); });
+$("reset").onclick = () => { newCase(); $("settings").classList.remove("on"); toast("A new case. The night is young."); };
+$("switch-src").onclick = async () => {
+  $("settings").classList.remove("on");
+  try { src === "cam" ? await openPhoto(photoIdx) : await openCam(); }
+  catch (e) { toast(e.message || String(e)); }
+};
+$("next-photo").onclick = () => openPhoto(photoIdx + 1).catch(e => toast(e.message || String(e)));
+$("keep").onclick = () => $("closed").classList.remove("on");
+$("again").onclick = () => { newCase(); if (src === "photos") openPhoto(photoIdx + 1); };
+
+/* ------------------------------------------------------------------ start */
+async function start(kind) {
+  audio ??= (() => { try { return new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } })();  // needs the tap
+  try {
+    if (kind === "cam") await openCam(); else await openPhoto(0);
+  } catch (e) {
+    $("intro-note").textContent = (e.name === "NotAllowedError" ? "Camera permission was refused." : e.message || String(e)) + " You can still search the evidence photos.";
+    return;
+  }
+  $("intro").classList.remove("on");
+  newCase();
+  if (!model) say(`Loading the detective (about 10 MB, once)…`);
+  if (!running) { running = true; detectLoop(); }
+  toast(kind === "cam" ? "Move the glass over things. Double-tap for a hint." : "Drag the glass over the photo. Double-tap for a hint.", 3600);
+}
+$("go-cam").onclick = () => start("cam");
+$("go-photos").onclick = () => start("photos");
+if (!PHOTOS.length) $("go-photos").hidden = true;
+if (!isSecureContext) $("intro-note").textContent = "This link is not https, so the phone will not open the camera. The evidence photos still work.";
+syncSettings();
+requestAnimationFrame(draw);
+if (Q.get("src") === "photos" || Q.get("src") === "evidence") start("photos");

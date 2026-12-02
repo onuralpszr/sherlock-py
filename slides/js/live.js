@@ -97,7 +97,7 @@ const failMsg = e => `${e.message || e}<small>${location.protocol === "file:" ? 
   const EVIDENCE = D.demo?.evidence || [], CCTV = D.demo?.cctv || [];
   const Q = new URLSearchParams(location.search);  // ?src=evidence|cctv|cam&model=sherlock|pose|both, handy when there is no webcam
   let mode = ["sherlock", "pose", "both"].includes(Q.get("model")) ? Q.get("model") : "sherlock";
-  let src = ["cam", "evidence", "cctv"].includes(Q.get("src")) ? Q.get("src") : "cam";
+  let src = ["cam", "evidence", "cctv"].includes(Q.get("src")) ? Q.get("src") : window.deckPhone ? "evidence" : "cam";  // a phone in the slides shows the photos; its camera game is the field kit
   let running = false, busy = false, stream = null, conf = .4;
   let evIdx = 0, evT = 0, ccIdx = 0, ccT0 = performance.now(), frames = 0, fpsT = performance.now();
   const enabled = new Set(CLASSES.map((c, i) => i));

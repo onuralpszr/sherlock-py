@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1216">
+<title>Sherlock.py · Field Kit</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='26' cy='26' r='17' fill='none' stroke='%23c3954a' stroke-width='6'/><path d='M38 38l18 18' stroke='%23c3954a' stroke-width='8' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/detective.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<header id="hud">
+  <button id="brand" aria-label="Sherlock.py">Sherlock<span>.py</span><small>field kit</small></button>
+  <div id="score"><b id="found-n">0</b>/<span id="goal-n">5</span><small>clues</small></div>
+  <button id="gear" class="icon" aria-label="Settings">
+    <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+  </button>
+</header>
+
+<div id="status"></div>
+<div id="stamp"></div>
+<div id="toast"></div>
+
+<footer id="casebook">
+  <div id="clues"></div>
+  <button id="next-photo" class="pill" hidden>Next photo ›</button>
+</footer>
+
+<!-- start: the camera needs a tap before it may open (and https on a phone) -->
+<section id="intro" class="sheet on">
+  <div class="card">
+    <p class="kicker">Case no. DF-26-1205-KTH</p>
+    <h1>The Missing Kütahya Çini</h1>
+    <p>The night is closing in. Point your camera around the room and move the <b>magnifying glass</b> with your finger.
+       Clues only show under the glass, and the dark creeps in from the corners until you find the next one.</p>
+    <p class="small">Runs entirely on this phone with Ultralytics YOLO. No photo leaves the device.</p>
+    <button id="go-cam" class="big">Open the camera</button>
+    <button id="go-photos" class="big ghost">Search the evidence photos</button>
+    <p id="intro-note" class="small warn"></p>
+    <a class="small link" href="index.html?deck">Back to the slides</a>
+  </div>
+</section>
+
+<section id="closed" class="sheet">
+  <div class="card">
+    <div class="stamp-big">Case Closed</div>
+    <h2>Elementary.</h2>
+    <p id="closed-text"></p>
+    <div id="closed-clues"></div>
+    <button id="keep" class="big">Keep searching</button>
+    <button id="again" class="big ghost">Open a new case</button>
+  </div>
+</section>
+
+<section id="settings" class="sheet">
+  <div class="card">
+    <div class="row-head"><h2>Detective's settings</h2><button id="close-set" class="icon" aria-label="Close">✕</button></div>
+    <label>Search style
+      <span class="seg" data-key="mode">
+        <button data-v="lens">Magnifier</button><button data-v="torch">Torch</button><button data-v="full">Show all</button>
+      </span>
+    </label>
+    <label>Lens size <output data-for="lens"></output><input type="range" data-key="lens" min="0.2" max="0.7" step="0.05"></label>
+    <label>Magnification <output data-for="zoom"></output><input type="range" data-key="zoom" min="1" max="3.5" step="0.25"></label>
+    <label>How dark the night gets <output data-for="gloom"></output><input type="range" data-key="gloom" min="0" max="1" step="0.05"></label>
+    <label>Seconds until fully dark <output data-for="dusk"></output><input type="range" data-key="dusk" min="4" max="40" step="1"></label>
+    <label>Confidence <output data-for="conf"></output><input type="range" data-key="conf" min="0.2" max="0.8" step="0.05"></label>
+    <label>Clues to close the case
+      <span class="seg" data-key="goal"><button data-v="3">3</button><button data-v="5">5</button><button data-v="8">8</button><button data-v="18">all 18</button></span>
+    </label>
+    <label>Camera
+      <span class="seg" data-key="camera"><button data-v="environment">Back</button><button data-v="user">Selfie</button></span>
+    </label>
+    <div class="toggles">
+      <label class="tog"><input type="checkbox" data-key="labels"> Labels</label>
+      <label class="tog"><input type="checkbox" data-key="buzz"> Vibrate</label>
+      <label class="tog"><input type="checkbox" data-key="sound"> Sound</label>
+      <label class="tog"><input type="checkbox" data-key="noir"> Noir film</label>
+    </div>
+    <p class="small">Tips: double-tap and Holmes moves the lens to a clue. The title hides something too.</p>
+    <div class="row-btns">
+      <button id="reset" class="pill">New case</button>
+      <button id="switch-src" class="pill">Camera / photos</button>
+      <a class="pill" href="index.html?deck">Slides</a>
+    </div>
+    <p id="device" class="small mono"></p>
+  </div>
+</section>
+
+<script src="js/data.js"></script>
+<script type="module" src="js/detective.js"></script>
+</body>
+</html>

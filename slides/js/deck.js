@@ -11,9 +11,19 @@ let cur = 0;
 const chan = "BroadcastChannel" in window ? new BroadcastChannel("sherlock-deck") : null;
 if (location.search.includes("static")) document.documentElement.classList.add("static");
 
+// Phones (touch and a small screen, or ?mobile): swipe/tap navigation and, in portrait, the slide on top with its notes
+// below (js/mobile.js). The live demo on a phone is the magnifier field kit (detective.html).
+const PHONE = /[?&]mobile\b/.test(location.search) ||
+  (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820);
+document.documentElement.classList.toggle("phone", PHONE);
+window.deckPhone = PHONE;
 function fit() {
-  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  const portrait = PHONE && innerHeight > innerWidth;
+  document.documentElement.classList.toggle("portrait", portrait);
+  const s = portrait ? innerWidth / 1920 : Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.top = portrait ? `calc(${540 * s}px + 58px + env(safe-area-inset-top, 0px))` : "";
   stage.style.transform = `scale(${s}) translate(-50%, -50%)`;
+  window.deckScale = s;
 }
 addEventListener("resize", fit); fit();
 
@@ -68,7 +78,7 @@ function prev() {
   if (shown.length) { shown[shown.length - 1].classList.remove("shown"); s.querySelectorAll(".shown-on-last").forEach(e => e.classList.remove("on")); hooks[s.dataset.hook]?.unfrag?.(); return; }
   if (cur > 0) show(cur - 1, true);
 }
-window.deck = { show, next, prev, get cur() { return cur; }, slides };
+window.deck = { show, next, prev, get cur() { return cur; }, slides, overview: on => toggleOverview(on) };
 
 function countUp(el) {
   if (document.documentElement.classList.contains("static")) { el.textContent = (+el.dataset.count).toLocaleString("en", { minimumFractionDigits: +(el.dataset.dec || 0), maximumFractionDigits: +(el.dataset.dec || 0) }); return; }
@@ -103,6 +113,7 @@ addEventListener("keydown", e => {
   else hooks[slides[cur].dataset.hook]?.key?.(k, e);
 });
 addEventListener("click", e => {
+  if (PHONE) return;  // js/mobile.js handles taps and swipes
   if (e.target.closest("button, input, label, a, canvas, .chips, .panel, .twist-thumbs, #overview, .seg")) return;
   e.clientX > innerWidth / 3 ? next() : prev();
 });
@@ -266,4 +277,7 @@ for (const [k, id] of [["docs", "qr-docs"], ["repo", "qr-repo"], ["linkedin", "q
 hooks.clues = { enter() { } };
 hooks.coco = { enter() { } };
 
-show(Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
+const first = Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1);
+// a phone opening the demo directly (link or QR) goes to the field kit; ?deck keeps the slides
+if (PHONE && slides[first]?.dataset.hook === "live" && !/[?&]deck\b/.test(location.search)) location.replace("detective.html");
+else show(first);

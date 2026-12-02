@@ -18,6 +18,9 @@
 
 Talk at **GDG Kütahya, 5 December 2026**, by **Onuralp Sezer** (Senior Machine Learning Engineer, Ultralytics).
 
+🌐 **Slides:** [sherlock-py.onuralpsezer.com](https://sherlock-py.onuralpsezer.com) &nbsp;·&nbsp;
+🔍 **Field kit for your phone:** [sherlock-py.onuralpsezer.com/detective.html](https://sherlock-py.onuralpsezer.com/detective.html)
+
 🏺 A fictional case, *The Case of the Stolen Kütahya Çini*, solved live on stage:
 
 * 🎨 a **synthetic dataset** made with ComfyUI (3,399 images, no photo taken by anyone)
@@ -35,8 +38,9 @@ Talk at **GDG Kütahya, 5 December 2026**, by **Onuralp Sezer** (Senior Machine 
 dataset_gen/   🎨 ComfyUI generation, auto-labelling (SAM 3 + Qwen3-VL), export to YOLO format
 dataset/       📦 YOLO dataset: data.yaml, labels, report, sanity-check grids (images are not in git, see below)
 training/      🏋️ sherlock.yaml for yolo train, report.py for metrics and demo picks; results/ holds metrics, plots, ONNX
-slides/        🎬 the deck: python -m http.server, then open http://localhost:8000
+slides/        🎬 the deck and the phone field kit: python -m http.server, then open http://localhost:8000
 docs/          🖼️ README images
+.github/       🚀 publishes slides/ to GitHub Pages on every push to main
 ```
 
 ## 🎬 Run the slides
@@ -65,6 +69,20 @@ URL options for the live slide: `?src=evidence` or `?src=cctv` starts without th
 If the browser has no real WebGPU adapter (none, or only a software one), the deck runs on the wasm CPU build and shows
 it in the device panel. Without a webcam it falls back to the evidence photos.
 
+### 📱 On a phone
+
+The deck works in portrait and landscape: swipe or tap the edges to move, and in portrait the story of each slide sits
+under it. The live demo on a phone is the **field kit** (`detective.html`), a small game:
+
+* 🔍 move a magnifying glass over the camera view (or the evidence photos); clues only show under the glass
+* 🌒 the dark creeps in from the corners until you find the next clue, then lifts
+* 🗂️ every find is stamped CLUE FOUND and goes into your casebook, then the case is closed
+* ⚙️ the gear changes the search style (magnifier, torch, show all), lens size, zoom, how dark it gets, how many clues
+  close the case, camera, sound and vibration; links can preset them, e.g. `detective.html?goal=3&mode=torch`
+* 🥚 double-tap and Holmes moves the lens to a clue; the title hides one more surprise
+
+Phones only open the camera on an https page, so use the published site (or localhost) for the camera.
+
 ## 🔎 The 18 clues
 
 | | | | | | |
@@ -75,7 +93,7 @@ it in the device panel. Without a webcam it falls back to the evidence photos.
 
 ## 🧪 Reproduce the investigation
 
-Everything ran on two DGX Spark machines (GB10) and was driven from a laptop. Python 3.12, `torch` (CUDA 13),
+Everything ran on two case-run Spark machines (GB10) and was driven from a laptop. Python 3.12, `torch` (CUDA 13),
 `ultralytics`, `transformers`, plus the Ultralytics CLIP package for SAM 3 text prompts:
 
 ```bash
@@ -91,7 +109,7 @@ from above, people with worn and held accessories, crime scenes, CCTV angles, wi
 and watches, and hard negatives (mugs, blank paper, sticky notes, black boxes, monitors) with empty label files.
 
 ```bash
-python dataset_gen/gen.py --server http://127.0.0.1:8188 --out runs/dgx1 --count 1700 --seed-start 0 --steps 16
+python dataset_gen/gen.py --server http://127.0.0.1:8188 --out runs/case-run1 --count 1700 --seed-start 0 --steps 16
 python dataset_gen/gen.py --out runs/preview --count 20 --plan-only     # see the prompts without a GPU
 ```
 
@@ -115,11 +133,11 @@ kind are next to it. Seeds make every image reproducible; give each machine its 
   images keep empty label files.
 
 ```bash
-python dataset_gen/label.py runs/dgx1 --sam sam3.pt
-python dataset_gen/vlm_verify.py runs/dgx1
-python dataset_gen/recheck.py runs/dgx1
-python dataset_gen/export.py runs/dgx1 runs/dgx2 --out dataset
-python dataset_gen/overlay.py runs/dgx1 --out runs/dgx1/overlay --review    # boxes drawn on images
+python dataset_gen/label.py runs/case-run1 --sam sam3.pt
+python dataset_gen/vlm_verify.py runs/case-run1
+python dataset_gen/recheck.py runs/case-run1
+python dataset_gen/export.py runs/case-run1 runs/case-run2 --out dataset
+python dataset_gen/overlay.py runs/case-run1 --out runs/case-run1/overlay --review    # boxes drawn on images
 ```
 
 ⚠️ `dataset/images/` is not in git (it is large); the labels, report and sanity grids are. Regenerate the images with the
@@ -151,7 +169,7 @@ Everything goes to `training/results/<name>/`.
 
 ```bash
 python slides/build_assets.py --dataset dataset --results training/results/sherlock-yolo26n \
-  --runs dataset_gen/runs/dgx1 dataset_gen/runs/dgx2
+  --runs dataset_gen/runs/case-run1 dataset_gen/runs/case-run2
 ```
 
 This writes `slides/js/data.js` (dataset numbers, metrics, curves, QR codes) and `slides/img/`, and copies the model to
