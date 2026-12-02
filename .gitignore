@@ -15,3 +15,4 @@ dataset_gen/*.pt
 training/results/*/*.pt
 training/results/*/*.onnx
 *.cache
+slides/precache.json

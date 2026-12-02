@@ -106,3 +106,31 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   #intro .card { width: min(720px, 100%); }
   #stamp { top: 40%; }
 }
+
+/* offline badge (js/offline.js) */
+#offline-badge { position: fixed; left: 16px; bottom: 16px; z-index: 90; display: flex; align-items: center; gap: 8px;
+  font: 13px "JetBrains Mono", monospace; color: #ebdfc4; background: rgba(12, 15, 19, .88); border: 1px solid rgba(195, 149, 74, .45);
+  padding: 6px 12px 6px 8px; border-radius: 999px; opacity: 0; transform: translateY(8px); transition: .4s; pointer-events: none; }
+#offline-badge.on { opacity: 1; transform: none; }
+#offline-badge .ring { width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(#62d6e3 calc(var(--p) * 360deg), rgba(98, 214, 227, .2) 0); }
+#offline-badge .ok { font-style: normal; color: #14100b; background: #8fbf7a; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; }
+html.phone #offline-badge { bottom: auto; top: calc(64px + env(safe-area-inset-top, 0px)); }
+#offline-badge { bottom: auto; top: calc(66px + env(safe-area-inset-top, 0px)); left: 14px; }
+
+/* motion: the case file drops in, a lens sweeps over the title, stamps rain when the case is closed */
+.sheet.on .card { animation: filedrop .8s cubic-bezier(.2, .8, .25, 1) both; }
+@keyframes filedrop { 0% { opacity: 0; transform: translateY(60px) rotate(-2deg) scale(.96); } 60% { opacity: 1; transform: translateY(-5px) rotate(.4deg); } 100% { transform: none; } }
+.card h1 { position: relative; }
+.card h1 .sweep { position: absolute; top: 50%; left: 0; width: 74px; height: 74px; margin-top: -37px; border-radius: 50%; pointer-events: none;
+  border: 4px solid var(--brass); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); backdrop-filter: contrast(1.3) saturate(1.5) brightness(1.08);
+  animation: sweep 3.6s ease-in-out .9s infinite; opacity: 0; }
+.card h1 .sweep::after { content: ""; position: absolute; width: 34px; height: 9px; background: #6a4428; border-radius: 5px; right: -26px; bottom: -6px; transform: rotate(45deg); }
+@keyframes sweep { 0% { opacity: 0; transform: translateX(-20px) scale(.8); } 12% { opacity: 1; transform: translateX(0) scale(1); }
+  55% { transform: translateX(min(300px, 60vw)) translateY(10px); } 85% { opacity: 1; transform: translateX(min(180px, 36vw)) translateY(-4px); } 100% { opacity: 0; transform: translateX(min(180px, 36vw)) scale(.9); } }
+#closed.on .stamp-big { animation: bigstamp .6s cubic-bezier(.3, 1.6, .5, 1) .5s both; }
+@keyframes bigstamp { 0% { opacity: 0; transform: rotate(-6deg) scale(2.6); filter: blur(3px); } 100% { opacity: 1; transform: rotate(-6deg) scale(1); } }
+#rain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#rain span { position: absolute; top: -40px; font-family: var(--type); text-transform: uppercase; letter-spacing: .1em; color: #d9483c;
+  border: 2px double #d9483c; padding: 2px 8px; background: rgba(15, 12, 10, .4); white-space: nowrap; animation: fall 3.2s cubic-bezier(.3, .1, .6, 1) both; }
+@keyframes fall { 0% { opacity: 0; transform: translateY(0) rotate(var(--r)); } 10% { opacity: .95; } 100% { opacity: 0; transform: translateY(105vh) rotate(calc(var(--r) * -1)); } }
+@media (prefers-reduced-motion: reduce) { #rain, .card h1 .sweep { display: none; } .sheet.on .card { animation: none; } }

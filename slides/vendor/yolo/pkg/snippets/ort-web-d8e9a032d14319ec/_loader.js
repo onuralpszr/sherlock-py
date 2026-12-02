@@ -14,7 +14,9 @@ const FEATURES_ALL = FEATURES_WEBGL | FEATURES_WEBGPU;
  * @property {Record<'main' | 'wrapper' | 'binary', string> | null} integrities
  */
 
-const DEFAULT_DIST_BASE = 'https://cdn.pyke.io/0/pyke:ort-rs/web@1.30.0/';
+// Sherlock.py: ONNX Runtime Web is served from slides/vendor/ort (the same files as the CDN, so the integrity hashes
+// below still match) and the deck works with no internet. Original: https://cdn.pyke.io/0/pyke:ort-rs/web@1.30.0/
+const DEFAULT_DIST_BASE = new URL('../../../../ort/', import.meta.url).href;
 
 /** @type {Record<number, Dist>} */
 const DEFAULT_DIST = {

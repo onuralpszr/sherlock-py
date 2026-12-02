@@ -11,6 +11,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Sherlock.py · Field Kit</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='26' cy='26' r='17' fill='none' stroke='%23c3954a' stroke-width='6'/><path d='M38 38l18 18' stroke='%23c3954a' stroke-width='8' stroke-linecap='round'/></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/detective.css">
 </head>
@@ -38,7 +42,7 @@
 <section id="intro" class="sheet on">
   <div class="card">
     <p class="kicker">Case no. DF-26-1205-KTH</p>
-    <h1>The Missing Kütahya Çini</h1>
+    <h1><span class="sweep" aria-hidden="true"></span>The Missing Kütahya Çini</h1>
     <p>The night is closing in. Point your camera around the room and move the <b>magnifying glass</b> with your finger.
        Clues only show under the glass, and the dark creeps in from the corners until you find the next one.</p>
     <p class="small">Runs entirely on this phone with Ultralytics YOLO. No photo leaves the device.</p>
@@ -50,6 +54,7 @@
 </section>
 
 <section id="closed" class="sheet">
+  <div id="rain"></div>
   <div class="card">
     <div class="stamp-big">Case Closed</div>
     <h2>Elementary.</h2>
@@ -96,6 +101,7 @@
 </section>
 
 <script src="js/data.js"></script>
+<script src="js/offline.js"></script>
 <script type="module" src="js/detective.js"></script>
 </body>
 </html>

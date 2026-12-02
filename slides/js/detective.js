@@ -179,8 +179,9 @@ function renderCasebook() {
   $("found-n").textContent = found.size; $("goal-n").textContent = Math.min(S.goal, CLASSES.length);
   $("clues").innerHTML = [...found].reverse().map(([c, f]) => clueChip(c, f)).join("");
 }
-function discover(b) {
+function discover(b, sx, sy) {
   found.set(b.cls, { conf: b.conf, thumb: snapshot(b), t: performance.now() });
+  if (sx !== undefined) ripples.push({ x: sx, y: sy, t: performance.now() });
   lastFind = performance.now();
   stamp("Clue found", `${b.name} · ${(b.conf * 100).toFixed(0)}%`);
   if (S.buzz) navigator.vibrate?.([40, 40, 90]);
@@ -193,6 +194,14 @@ function closeCase() {
   $("closed-text").textContent = `${found.size} clue${found.size > 1 ? "s" : ""} in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}. The thief never stood a chance against a 2.5 million parameter detective.`;
   $("closed-clues").innerHTML = [...found].map(([c, f]) => clueChip(c, f)).join("");
   $("closed").classList.add("on");
+  const rain = $("rain"); rain.innerHTML = "";
+  const words = ["Clue", "Found", "Solved", "Evidence", "Elementary", "Case closed"];
+  for (let i = 0; i < 22; i++) {
+    const w = document.createElement("span");
+    w.textContent = words[i % words.length];
+    w.style.cssText = `left:${Math.random() * 92}%;--r:${(Math.random() * 50 - 25).toFixed(0)}deg;animation-delay:${(Math.random() * 1.4).toFixed(2)}s;font-size:${(12 + Math.random() * 10).toFixed(0)}px`;
+    rain.appendChild(w);
+  }
   if (S.buzz) navigator.vibrate?.([60, 60, 60, 60, 200]);
   chime([523, 659, 784, 1047]);
 }
@@ -228,6 +237,26 @@ $("brand").addEventListener("click", () => {
 });
 
 /* ------------------------------------------------------------------ drawing */
+// soft drifting fog for the dark part of the screen: random dots blown up with smoothing look like clouds
+const fog = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 96;
+  const g = c.getContext("2d"), img = g.createImageData(96, 96);
+  for (let i = 0; i < img.data.length; i += 4) { img.data[i] = 120; img.data[i + 1] = 132; img.data[i + 2] = 150; img.data[i + 3] = Math.random() * 120; }
+  g.putImageData(img, 0, 0);
+  const big = document.createElement("canvas"); big.width = big.height = 768;
+  const bg = big.getContext("2d"); bg.imageSmoothingQuality = "high"; bg.filter = "blur(18px)"; bg.drawImage(c, -40, -40, 848, 848);
+  return big;
+})();
+function drawFog(now, alpha) {
+  if (alpha <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = alpha;
+  for (const [sp, sc, o] of [[0.012, 1.4, 0], [-0.008, 2.1, 300]]) {
+    const size = fog.width * sc * dpr, ox = ((now * sp * dpr) % size + size) % size, oy = (o * dpr + now * sp * 0.3 * dpr) % size;
+    for (let x = -size + ox; x < W; x += size) for (let y = -size + oy; y < H; y += size) ctx.drawImage(fog, x, y, size, size);
+  }
+  ctx.restore();
+}
+const ripples = [];
 // frame -> screen: the scene fills the screen. A photo that is wider (or taller) than the screen pans with the lens,
 // so moving the glass to the edge shows that side of the photo (a portrait phone still sees the whole landscape photo).
 function mapping() {
@@ -302,7 +331,8 @@ function draw(now) {
   const shown = boxes.filter(b => b.conf >= S.conf);
 
   if (S.mode === "full") {  // presenter mode: every clue, no darkness
-    shown.forEach(b => { drawBox(b, m); if (!found.has(b.cls)) discover(b); });
+    shown.forEach(b => { const p = drawBox(b, m); if (!found.has(b.cls)) discover(b, p.x, p.y); });
+    drawRipples(now);
     return;
   }
   const R = lensR(), z = S.mode === "lens" ? S.zoom : 1;
@@ -314,6 +344,7 @@ function draw(now) {
   const g = ctx.createRadialGradient(lens.x, lens.y, R, lens.x, lens.y, Math.max(R * 1.36, reach));
   g.addColorStop(0, `rgba(4,5,7,${outer * 0.25})`); g.addColorStop(1, `rgba(4,5,7,${outer})`);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  drawFog(now, outer * 0.55);
   const since = now - lastFind;
   if (since < 700 && found.size) { ctx.fillStyle = `rgba(255,236,190,${0.22 * (1 - since / 700)})`; ctx.fillRect(0, 0, W, H); }
 
@@ -328,10 +359,41 @@ function draw(now) {
     const cy = m.y((b.y1 + b.y2) / 2), d = Math.hypot(cx - lens.x, cy - lens.y);
     if (d > R / z + Math.max(m.k * (b.x2 - b.x1), m.k * (b.y2 - b.y1)) / 2) continue;  // not under the glass at all
     drawBox(b, m, z);
-    if (d < R / z * 0.85 && !found.has(b.cls)) discover(b);  // its centre is under the glass: found
+    if (d < R / z * 0.85 && !found.has(b.cls)) discover(b, lens.x + (cx - lens.x) * z, lens.y + (cy - lens.y) * z);  // its centre is under the glass
   }
   ctx.restore();
+  drawLensGlass(R, now);
   drawLensRim(R);
+  drawRipples(now);
+}
+// inside the glass: a slow radar sweep while the night is closing in, and a thin coloured rim like real refraction
+function drawLensGlass(R, now) {
+  const { x, y } = lens;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.clip();
+  if (ctx.createConicGradient) {
+    const a = (now / 1400) % (Math.PI * 2), sw = ctx.createConicGradient(a, x, y);
+    sw.addColorStop(0, "rgba(98,214,227,.20)"); sw.addColorStop(0.09, "rgba(98,214,227,0)"); sw.addColorStop(1, "rgba(98,214,227,0)");
+    ctx.fillStyle = sw; ctx.fillRect(x - R, y - R, R * 2, R * 2);
+  }
+  ctx.lineWidth = 2 * dpr;
+  ctx.strokeStyle = "rgba(98,214,227,.35)"; ctx.beginPath(); ctx.arc(x + 1.5 * dpr, y, R - 3 * dpr, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = "rgba(255,110,90,.25)"; ctx.beginPath(); ctx.arc(x - 1.5 * dpr, y, R - 3 * dpr, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+// ink rings where a clue was found
+function drawRipples(now) {
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    const r = ripples[i], t = (now - r.t) / 900;
+    if (t >= 1) { ripples.splice(i, 1); continue; }
+    ctx.save();
+    for (const [lag, col] of [[0, "226,189,120"], [0.18, "217,72,60"]]) {
+      const tt = Math.max(0, t - lag); if (!tt) continue;
+      ctx.strokeStyle = `rgba(${col},${(1 - tt) * 0.9})`; ctx.lineWidth = (5 - tt * 4) * dpr;
+      ctx.beginPath(); ctx.arc(r.x, r.y, (12 + tt * 90) * dpr, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
 }
 
 /* ------------------------------------------------------------------ settings sheet */

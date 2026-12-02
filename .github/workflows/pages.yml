@@ -24,6 +24,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
+      - name: Offline cache list and build id
+        run: |
+          cd slides
+          sed -i "s/__BUILD__/${GITHUB_SHA::8}/" sw.js
+          find . -type f ! -name CNAME ! -name sw.js ! -name precache.json ! -name '*.md' ! -name '*.d.ts' ! -name package.json \
+            | sed 's|^\./||' | sort | python3 -c 'import json, sys; print(json.dumps({"files": sys.stdin.read().split()}))' > precache.json
+          python3 -c 'import json; print(len(json.load(open("precache.json"))["files"]), "files for offline")'
       - uses: actions/upload-pages-artifact@v5
         with:
           path: slides

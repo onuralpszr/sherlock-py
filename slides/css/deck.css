@@ -173,3 +173,12 @@ em.hl { font-style: normal; background: linear-gradient(transparent 62%, rgba(21
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; } }
 .static * { animation: none !important; transition: none !important; }
 .static .a, .static .frag, .static .stamp { opacity: 1 !important; transform: none !important; }
+
+/* offline badge (js/offline.js) */
+#offline-badge { position: fixed; left: 16px; bottom: 16px; z-index: 90; display: flex; align-items: center; gap: 8px;
+  font: 13px "JetBrains Mono", monospace; color: #ebdfc4; background: rgba(12, 15, 19, .88); border: 1px solid rgba(195, 149, 74, .45);
+  padding: 6px 12px 6px 8px; border-radius: 999px; opacity: 0; transform: translateY(8px); transition: .4s; pointer-events: none; }
+#offline-badge.on { opacity: 1; transform: none; }
+#offline-badge .ring { width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(#62d6e3 calc(var(--p) * 360deg), rgba(98, 214, 227, .2) 0); }
+#offline-badge .ok { font-style: normal; color: #14100b; background: #8fbf7a; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; }
+html.phone #offline-badge { bottom: auto; top: calc(64px + env(safe-area-inset-top, 0px)); }

@@ -1,0 +1,47 @@
+/* Sherlock.py motion layer: how slides arrive, the detective torch (L), the typewriter chapter numbers and the footprint
+   progress. Kept apart from deck.css so it is easy to tone down. ?static turns all of it off. */
+
+/* night slides open like a magnifier iris, from where the last click was (or the centre) */
+html:not(.static) .slide.night.active { animation: iris 1s cubic-bezier(.65, 0, .25, 1) both; }
+@keyframes iris {
+  from { clip-path: circle(0% at var(--ix, 50%) var(--iy, 50%)); }
+  to { clip-path: circle(150% at var(--ix, 50%) var(--iy, 50%)); }
+}
+/* the previous slide stays under the iris instead of fading to black first */
+html:not(.static) .slide.leaving { visibility: visible; opacity: 1; z-index: 1; transition: none; }
+
+/* dossier slides: the case file is dropped on the desk */
+html:not(.static) .slide.dossier.active .folder { animation: filedrop .95s cubic-bezier(.2, .8, .25, 1) both; transform-origin: 30% 100%; }
+@keyframes filedrop {
+  0% { opacity: 0; transform: translateY(90px) rotate(-2.4deg) scale(.96); }
+  55% { opacity: 1; transform: translateY(-8px) rotate(.5deg) scale(1.005); }
+  78% { transform: translateY(2px) rotate(-.15deg); }
+  100% { transform: none; }
+}
+html:not(.static) .slide.dossier.active { animation: deskdim .95s ease both; }
+@keyframes deskdim { from { background-color: #000; } }
+
+/* chapter numbers are typed, letter by letter, with a caret */
+.chapter .chno .ch { opacity: 0; }
+html:not(.static) .slide.chapter.active .chno .ch { animation: typed 0s steps(1) both; animation-delay: calc(.35s + var(--i) * .075s); }
+html.static .chapter .chno .ch { opacity: 1; }
+@keyframes typed { to { opacity: 1; } }
+.chapter .chno::after { content: "▌"; margin-left: .2em; color: var(--brass-hi); opacity: 0; }
+html:not(.static) .slide.chapter.active .chno::after { animation: caret 1s steps(1) .3s 4 both; }
+@keyframes caret { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
+
+/* footprints walking along the progress bar */
+#progress::after { content: ""; position: absolute; right: -14px; top: -15px; width: 28px; height: 18px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 18'><g fill='%23e2bd78'><ellipse cx='7' cy='12' rx='3.2' ry='4.6'/><circle cx='7' cy='5.2' r='2'/><ellipse cx='20' cy='7' rx='3.2' ry='4.6'/><circle cx='20' cy='.6' r='1.6'/></g></svg>") center/contain no-repeat;
+  filter: drop-shadow(0 0 4px rgba(226, 189, 120, .7)); }
+html:not(.static) #progress.walk::after { animation: steps .5s steps(2) 3; }
+@keyframes steps { 50% { transform: scaleY(-1) translateX(-4px); } }
+html.static #progress::after { display: none; }
+
+/* detective torch: L toggles, the mouse moves it, the wheel changes its size */
+#torch { position: fixed; inset: 0; z-index: 80; pointer-events: none; opacity: 0; transition: opacity .45s ease;
+  background: radial-gradient(circle var(--tr, 220px) at var(--tx, 50%) var(--ty, 50%), rgba(255, 236, 190, .06) 0, transparent 55%, rgba(3, 4, 6, .9) 100%); }
+#torch.on { opacity: 1; }
+#torch::after { content: ""; position: absolute; left: var(--tx, 50%); top: var(--ty, 50%); width: calc(var(--tr, 220px) * 1.1); height: calc(var(--tr, 220px) * 1.1);
+  transform: translate(-50%, -50%); border-radius: 50%; box-shadow: 0 0 0 1px rgba(226, 189, 120, .25), 0 0 60px 10px rgba(255, 226, 160, .08) inset; }
+@media (prefers-reduced-motion: reduce) { .slide.night.active, .slide.dossier.active, .slide.dossier.active .folder { animation: none !important; } }

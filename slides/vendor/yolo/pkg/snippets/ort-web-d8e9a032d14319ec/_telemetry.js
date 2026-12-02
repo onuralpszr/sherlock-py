@@ -4,6 +4,8 @@ const IS_LOCALHOST = /^localhost$|^127(\.[0-9]+){0,2}\.[0-9]+$|^\[::1?\]$/;
 
 /** @param {Uint8Array<ArrayBuffer>} payload */
 function track(payload) {
+	// Sherlock.py: telemetry disabled, nothing is sent
+	return false;
 	if (IS_LOCALHOST.test(location.hostname) || location.protocol === 'file:') {
 		return false;
 	}

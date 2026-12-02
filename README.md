@@ -63,6 +63,7 @@ python -m http.server
 | `K` | on-stage clock and pace marker; `R` restarts the timer |
 | `M` / `C` | live slide: model (Sherlock, Pose, Both) / source (Webcam, Evidence, CCTV) |
 | `T` | plot twist slide: whole image vs tiled inference (`→` also reveals the tiled result) |
+| `L` | detective torch: the room goes dark and a spotlight follows the mouse (wheel changes its size) |
 
 URL options for the live slide: `?src=evidence` or `?src=cctv` starts without the webcam, `?model=both`,
 `?device=cpu` or `?device=webgpu` forces the backend, `?static` shows every slide fully built (for screenshots or PDF).
@@ -82,6 +83,14 @@ under it. The live demo on a phone is the **field kit** (`detective.html`), a sm
 * 🥚 double-tap and Holmes moves the lens to a clue; the title hides one more surprise
 
 Phones only open the camera on an https page, so use the published site (or localhost) for the camera.
+On a phone the field kit can be added to the home screen and opens full screen like an app.
+
+### 📴 Offline
+
+Venue Wi-Fi can fail, so the talk does not need it. The ONNX Runtime Web files are vendored in `slides/vendor/ort`, so
+nothing loads from a CDN. On the published site a service worker saves the deck, models, photos and runtime: open
+the deck once on the laptop, wait for the **works offline** badge, and everything keeps running with no network.
+Every deploy gets a fresh cache. The runtime's usage ping is turned off, so no request leaves the page.
 
 ## 🔎 The 18 clues
 
@@ -196,7 +205,7 @@ overlapping 640 px tiles (in the browser, same model) finds it, and the deck zoo
 
 ## 🙏 Credits
 
-`@ultralytics/yolo` (AGPL-3.0) is vendored in `slides/vendor/yolo`. Fonts: Playfair Display, EB Garamond, Special Elite,
+`@ultralytics/yolo` (AGPL-3.0) is vendored in `slides/vendor/yolo` and ONNX Runtime Web (MIT) in `slides/vendor/ort`. Fonts: Playfair Display, EB Garamond, Special Elite,
 JetBrains Mono (SIL Open Font License), self-hosted in `slides/fonts`. All scene images are synthetic.
 
 <p align="center">🕯️ <i>Case closed.</i> 🕯️</p>
