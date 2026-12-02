@@ -122,14 +122,19 @@ const failMsg = e => `${e.message || e}<small>${location.protocol === "file:" ? 
   });
   L("conf").addEventListener("input", e => { conf = +e.target.value; L("conf-v").textContent = conf.toFixed(2); });
 
+  // the camera is only on while the live slide is on screen: "visit" changes when you leave, so a camera that answers
+  // after you already moved on (fast arrow presses, a jump from the overview) is switched off at once
+  let visit = 0, here = false;
   async function startCam() {
     if (stream) return true;
+    const mine = visit;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-      video.srcObject = stream; await video.play(); return true;
+      const st = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      if (mine !== visit || !here) { st.getTracks().forEach(t => t.stop()); return false; }
+      stream = st; video.srcObject = stream; await video.play(); return true;
     } catch (e) { stream = null; return false; }
   }
-  function stopCam() { stream?.getTracks().forEach(t => t.stop()); stream = null; }
+  function stopCam() { stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; }
 
   // simulated CCTV: slow pan/zoom over a wide still, desaturated, grain, scanlines, timestamp
   async function cctvFrame() {
@@ -214,9 +219,12 @@ const failMsg = e => `${e.message || e}<small>${location.protocol === "file:" ? 
   async function go() {
     mark();
     await gpuReady;
+    if (!here) return;
     if (src === "cam") {
       say("Asking for the webcam...", true);
-      if (!(await startCam())) {
+      const ok = await startCam();
+      if (!here) return;  // we left the slide while the browser was asking
+      if (!ok) {
         say("No webcam access<small>Switching to the evidence room photos.</small>");
         src = "evidence"; mark(); await new Promise(r => setTimeout(r, 1200));
       }
@@ -225,6 +233,7 @@ const failMsg = e => `${e.message || e}<small>${location.protocol === "file:" ? 
     const want = mode === "both" ? ["sherlock", "pose"] : [mode];
     if (!want.every(k => loaded[k])) say(`Loading ${want.join(" + ")} model on ${gpuStatus === "webgpu" ? "WebGPU" : `CPU (${gpuNote})`}...<small>The first load also fetches ONNX Runtime Web (about 25 MB, cached afterwards)</small>`, true);
     try { await Promise.all(want.map(getModel)); } catch (e) { console.error(e); say(failMsg(e)); return; }
+    if (!here) { stopCam(); return; }
     if (!running) { running = true; loop(); }
   }
   s.querySelectorAll("[data-model]").forEach(b => b.onclick = () => { mode = b.dataset.model; go(); });
@@ -232,8 +241,8 @@ const failMsg = e => `${e.message || e}<small>${location.protocol === "file:" ? 
   canvas.addEventListener("click", () => { if (src === "evidence") { evIdx = (evIdx + 1) % EVIDENCE.length; evT = performance.now(); } if (src === "cctv") { ccIdx = (ccIdx + 1) % CCTV.length; ccT0 = performance.now(); } });
 
   window.deckHooks.live = {
-    enter() { go(); getModel(mode === "pose" ? "sherlock" : "pose").catch(() => { }); },
-    leave() { running = false; stopCam(); },
+    enter() { here = true; visit++; go(); getModel(mode === "pose" ? "sherlock" : "pose").catch(() => { }); },
+    leave() { here = false; visit++; running = false; stopCam(); },
     key(k) {
       if (k === "m" || k === "M") { mode = { sherlock: "pose", pose: "both", both: "sherlock" }[mode]; go(); }
       if (k === "c" || k === "C") { src = { cam: "evidence", evidence: "cctv", cctv: "cam" }[src]; evT = ccT0 = performance.now(); go(); }
