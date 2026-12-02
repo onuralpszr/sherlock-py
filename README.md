@@ -93,7 +93,7 @@ Phones only open the camera on an https page, so use the published site (or loca
 
 ## 🧪 Reproduce the investigation
 
-Everything ran on two case-run Spark machines (GB10) and was driven from a laptop. Python 3.12, `torch` (CUDA 13),
+Everything ran on two GPU machines (NVIDIA DGX Spark, GB10) and was driven from a laptop. Python 3.12, `torch` (CUDA 13),
 `ultralytics`, `transformers`, plus the Ultralytics CLIP package for SAM 3 text prompts:
 
 ```bash
