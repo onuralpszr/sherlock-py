@@ -1,0 +1,75 @@
+{
+  "seed": 13,
+  "kind": "desk",
+  "width": 1072,
+  "height": 608,
+  "layout_prompt": {
+    "summary": {
+      "caption": "Realistic high-angle photo of case evidence laid out on a grey office desk, warm desk lamp light."
+    },
+    "items": [
+      {
+        "label": "object",
+        "caption": "a white envelope with a stamp and address",
+        "bbox": [
+          81,
+          -313,
+          203,
+          -199
+        ]
+      },
+      {
+        "label": "object",
+        "caption": "an antique silver magnifying glass",
+        "bbox": [
+          -293,
+          91,
+          -94,
+          246
+        ]
+      },
+      {
+        "label": "object",
+        "caption": "a white smartphone",
+        "bbox": [
+          112,
+          377,
+          247,
+          485
+        ]
+      },
+      {
+        "label": "object",
+        "caption": "a fingerprint dusted with white powder on dark glass on a drinking glass",
+        "bbox": [
+          -169,
+          280,
+          -13,
+          395
+        ]
+      },
+      {
+        "label": "object",
+        "caption": "a pair of scissors",
+        "bbox": [
+          108,
+          76,
+          221,
+          196
+        ]
+      },
+      {
+        "label": "object",
+        "caption": "a water bottle",
+        "bbox": [
+          -17,
+          -73,
+          87,
+          45
+        ]
+      }
+    ],
+    "bbox_coord_space": "abs_centralized",
+    "bbox_format": "yxyx"
+  }
+}

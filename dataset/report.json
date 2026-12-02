@@ -1,0 +1,161 @@
+{
+  "images": {
+    "train": 2745,
+    "val": 332,
+    "test": 322
+  },
+  "images_total": 3399,
+  "dropped_empty": 1,
+  "negative_lookalikes_removed": 796,
+  "negatives": {
+    "train": 382,
+    "test": 47,
+    "val": 51
+  },
+  "negatives_total": 480,
+  "boxes_total": 24557,
+  "kinds": {
+    "small": 173,
+    "closeup": 708,
+    "negative": 690,
+    "desk": 484,
+    "room": 481,
+    "cctv": 292,
+    "person": 571
+  },
+  "vlm": {
+    "no": 9485,
+    "yes": 7850,
+    "ceramic_none": 49,
+    "ceramic_cini": 338,
+    "ceramic_vase": 52
+  },
+  "per_class": {
+    "person": {
+      "total": 4381,
+      "train": 3438,
+      "val": 502,
+      "test": 441,
+      "images": 1759
+    },
+    "hat": {
+      "total": 623,
+      "train": 489,
+      "val": 73,
+      "test": 61,
+      "images": 478
+    },
+    "glasses": {
+      "total": 718,
+      "train": 568,
+      "val": 80,
+      "test": 70,
+      "images": 634
+    },
+    "suspect_mask": {
+      "total": 571,
+      "train": 447,
+      "val": 66,
+      "test": 58,
+      "images": 483
+    },
+    "wristwatch": {
+      "total": 777,
+      "train": 611,
+      "val": 84,
+      "test": 82,
+      "images": 676
+    },
+    "phone": {
+      "total": 913,
+      "train": 724,
+      "val": 94,
+      "test": 95,
+      "images": 748
+    },
+    "umbrella": {
+      "total": 922,
+      "train": 730,
+      "val": 105,
+      "test": 87,
+      "images": 734
+    },
+    "magnifying_glass": {
+      "total": 636,
+      "train": 497,
+      "val": 76,
+      "test": 63,
+      "images": 595
+    },
+    "evidence_marker": {
+      "total": 1313,
+      "train": 1064,
+      "val": 108,
+      "test": 141,
+      "images": 744
+    },
+    "stolen_cini": {
+      "total": 947,
+      "train": 784,
+      "val": 65,
+      "test": 98,
+      "images": 605
+    },
+    "vase": {
+      "total": 4344,
+      "train": 3579,
+      "val": 362,
+      "test": 403,
+      "images": 951
+    },
+    "framed_picture": {
+      "total": 3459,
+      "train": 2762,
+      "val": 375,
+      "test": 322,
+      "images": 1069
+    },
+    "safe": {
+      "total": 602,
+      "train": 492,
+      "val": 46,
+      "test": 64,
+      "images": 539
+    },
+    "case_file": {
+      "total": 964,
+      "train": 764,
+      "val": 101,
+      "test": 99,
+      "images": 480
+    },
+    "letter": {
+      "total": 1155,
+      "train": 925,
+      "val": 103,
+      "test": 127,
+      "images": 663
+    },
+    "footprint": {
+      "total": 999,
+      "train": 821,
+      "val": 105,
+      "test": 73,
+      "images": 368
+    },
+    "fingerprint": {
+      "total": 650,
+      "train": 515,
+      "val": 74,
+      "test": 61,
+      "images": 486
+    },
+    "tiny_key": {
+      "total": 583,
+      "train": 498,
+      "val": 43,
+      "test": 42,
+      "images": 423
+    }
+  }
+}

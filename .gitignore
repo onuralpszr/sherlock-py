@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+# raw generation runs (PNG + logs) live on the GPU machines; the exported dataset is under dataset/
+dataset_gen/runs/
+# exported images are large; labels, data.yaml, report and sanity grids are kept in git
+dataset/images/
+# Ultralytics run folders and downloaded base weights
+training/sherlock-py/
+training/runs/
+training/*.pt
+yolo26*.pt
+.env
+dataset_gen/*.pt
+training/results/*/*.pt
+training/results/*/*.onnx

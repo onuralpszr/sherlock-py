@@ -1,0 +1,171 @@
+<p align="center">
+  <img src="docs/banner.jpg" alt="Sherlock.py: Solving a Mystery Live with Computer Vision" width="100%">
+</p>
+
+<h1 align="center">🕵️ Sherlock.py</h1>
+<p align="center"><b>Solving a Mystery Live with Computer Vision</b></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/GDG-K%C3%BCtahya-4285F4?logo=google&logoColor=white" alt="GDG Kütahya">
+  <img src="https://img.shields.io/badge/5%20Dec-2026-b8862f" alt="5 December 2026">
+  <img src="https://img.shields.io/badge/Ultralytics-YOLO26-042AFF" alt="Ultralytics YOLO26">
+  <img src="https://img.shields.io/badge/WebGPU-in%20the%20browser-62D6E3" alt="WebGPU">
+  <img src="https://img.shields.io/badge/data-100%25%20synthetic-8a3b2e" alt="Synthetic data">
+</p>
+
+> *"It is a capital mistake to theorize before one has data."* 🔍
+
+Talk at **GDG Kütahya, 5 December 2026**, by **Onuralp Sezer** (Senior Machine Learning Engineer, Ultralytics).
+
+🏺 A fictional case, *The Case of the Stolen Kütahya Çini*, solved live on stage:
+
+* 🎨 a **synthetic dataset** made with ComfyUI (3,399 images, no photo taken by anyone)
+* 🏷️ **auto-labelled** with SAM 3 and double-checked by a vision-language model (24,557 boxes)
+* 🧠 an **Ultralytics YOLO26n** detector for 18 clues
+* 🌐 a **browser slide deck** that runs the model live on WebGPU with `@ultralytics/yolo`, no server
+
+<p align="center">
+  <img src="docs/slides.jpg" alt="Slides preview" width="100%">
+</p>
+
+## 🗂️ What is in the case file
+
+```
+dataset_gen/   🎨 ComfyUI generation, auto-labelling (SAM 3 + Qwen3-VL), export to YOLO format
+dataset/       📦 YOLO dataset: data.yaml, labels, report, sanity-check grids (images are not in git, see below)
+training/      🏋️ training, evaluation, demo-image selection; results/ holds metrics, plots and the ONNX model
+slides/        🎬 the deck: python -m http.server, then open http://localhost:8000
+docs/          🖼️ README images
+```
+
+## 🎬 Run the slides
+
+```bash
+cd slides
+python -m http.server
+# open http://localhost:8000 in Chrome or Edge
+```
+
+💡 It needs `http://` (not `file://`) and internet on the first load, to fetch ONNX Runtime Web (cached afterwards).
+
+| Key | Action |
+|---|---|
+| `→` `Space` `PageDown` | next step / slide |
+| `←` `PageUp` | back |
+| `F` | fullscreen |
+| `O` or `Esc` | slide overview, click to jump (or type a number and `Enter`) |
+| `N` | speaker notes window with timer, planned time per slide and a 30 minute pace bar |
+| `K` | on-stage clock and pace marker; `R` restarts the timer |
+| `M` / `C` | live slide: model (Sherlock, Pose, Both) / source (Webcam, Evidence, CCTV) |
+| `T` | plot twist slide: whole image vs tiled inference (`→` also reveals the tiled result) |
+
+URL options for the live slide: `?src=evidence` or `?src=cctv` starts without the webcam, `?model=both`,
+`?device=cpu` or `?device=webgpu` forces the backend, `?static` shows every slide fully built (for screenshots or PDF).
+If the browser has no real WebGPU adapter (none, or only a software one), the deck runs on the wasm CPU build and shows
+it in the device panel. Without a webcam it falls back to the evidence photos.
+
+## 🔎 The 18 clues
+
+| | | | | | |
+|---|---|---|---|---|---|
+| 0 🧍 person | 1 🎩 hat | 2 👓 glasses | 3 🎭 suspect_mask | 4 ⌚ wristwatch | 5 📱 phone |
+| 6 ☂️ umbrella | 7 🔍 magnifying_glass | 8 🟨 evidence_marker | 9 🏺 stolen_cini | 10 ⚱️ vase | 11 🖼️ framed_picture |
+| 12 🔐 safe | 13 📁 case_file | 14 ✉️ letter | 15 👣 footprint | 16 🫆 fingerprint | 17 🗝️ tiny_key |
+
+## 🧪 Reproduce the investigation
+
+Everything ran on two DGX Spark machines (GB10) and was driven from a laptop. Python 3.12, `torch` (CUDA 13),
+`ultralytics`, `transformers`, plus the Ultralytics CLIP package for SAM 3 text prompts:
+
+```bash
+python -m venv .venv && .venv/bin/pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130
+.venv/bin/pip install ultralytics transformers onnx onnxslim onnxruntime "qrcode[pil]" git+https://github.com/ultralytics/CLIP.git
+```
+
+### 1️⃣ Forge the evidence with ComfyUI (`dataset_gen/gen.py`)
+
+ComfyUI with the MOSS-Image model (`moss_image_sft_int8_convrot`, Qwen3.5 9B text encoder, Flux2 small VAE). Each image is
+a *layout prompt*: a scene caption plus a caption and a box per object. Seven scene kinds: close-ups of rare clues, desks
+from above, people with worn and held accessories, crime scenes, CCTV angles, wide high-resolution scenes with tiny keys
+and watches, and hard negatives (mugs, blank paper, sticky notes, black boxes, monitors) with empty label files.
+
+```bash
+python dataset_gen/gen.py --server http://127.0.0.1:8188 --out runs/dgx1 --count 1700 --seed-start 0 --steps 16
+python dataset_gen/gen.py --out runs/preview --count 20 --plan-only     # see the prompts without a GPU
+```
+
+The API graph is in `dataset_gen/workflows/moss_layout_api.json`; an example layout prompt and prompt samples per scene
+kind are next to it. Seeds make every image reproducible; give each machine its own seed range.
+
+### 2️⃣ Auto-label (`label.py`, `vlm_verify.py`, `export.py`)
+
+* `label.py`: SAM 3 (`sam3.pt`, Ultralytics `SAM3SemanticPredictor`) is queried with short text prompts for all 18 classes
+  on every image (the layout boxes are only hints, the generator moves and adds objects). Duplicates are merged;
+  ceramics are split into `stolen_cini` and `vase` by the share of cobalt/turquoise pixels inside the mask.
+* `vlm_verify.py`: borderline boxes (and ceramics that are neither clearly çini nor clearly plain) are cropped with
+  context, the box drawn in red, and Qwen3-VL-4B answers a yes/no (or cini/vase/neither) question.
+* `label_loop.sh`: runs both passes every few minutes on the generating machine while generation is still running;
+  `label_local.sh` does the same on another machine, pulling new images over rsync.
+* `recheck.py`: when per-class thresholds are raised (sticky notes were taken for evidence markers, blank paper for
+  letters), sends the boxes that were kept under the old thresholds to the VLM again and removes the rejected ones.
+* `export.py`: builds `dataset/` with a stable 80/10/10 split, `data.yaml`, `report.json`, `REPORT.md` and
+  per-class sanity grids in `dataset/sanity/`. In hard-negative scenes it keeps only context classes (person, umbrella,
+  vase, framed picture); look-alikes found there (sticky notes, blank paper, calculators) are dropped, so most of these
+  images keep empty label files.
+
+```bash
+python dataset_gen/label.py runs/dgx1 --sam sam3.pt
+python dataset_gen/vlm_verify.py runs/dgx1
+python dataset_gen/recheck.py runs/dgx1
+python dataset_gen/export.py runs/dgx1 runs/dgx2 --out dataset
+python dataset_gen/overlay.py runs/dgx1 --out runs/dgx1/overlay --review    # boxes drawn on images
+```
+
+⚠️ `dataset/images/` is not in git (it is large); the labels, report and sanity grids are. Regenerate the images with the
+seeds above, or ask for the dataset archive.
+
+### 3️⃣ Train, evaluate, export (`training/`)
+
+```bash
+cd training
+ULTRALYTICS_API_KEY=<your key> python train.py --data ../dataset/data.yaml --model yolo26n.pt --epochs 120 --name sherlock-yolo26n
+python select_demo.py --weights results/sherlock-yolo26n/sherlock-yolo26n.pt --dataset ../dataset
+```
+
+With `ULTRALYTICS_API_KEY` set, metrics stream live to Ultralytics Platform (project `sherlock-py`). `train.py` evaluates
+on the val and test splits, copies the curves and confusion matrices to `training/results/<name>/`, writes
+`metrics.json`, and exports ONNX (static 640 input, class names and task in the ONNX metadata, which
+`@ultralytics/yolo` reads). `select_demo.py` picks the live-demo images with the trained model, including wide scenes
+where the tiny key is missed at 640 but found with tiling, using the same tiling as the browser.
+
+### 4️⃣ Build the deck data
+
+```bash
+python slides/build_assets.py --dataset dataset --results training/results/sherlock-yolo26n \
+  --runs dataset_gen/runs/dgx1 dataset_gen/runs/dgx2
+```
+
+This writes `slides/js/data.js` (dataset numbers, metrics, curves, QR codes) and `slides/img/`, and copies the model to
+`slides/models/`. The pose model is the pretrained `yolo26n-pose` exported with `YOLO("yolo26n-pose.pt").export(format="onnx")`.
+
+## 📊 Results
+
+Trained 120 epochs at 640 on 2,745 images; logged live to Ultralytics Platform (project `sherlock-py`).
+
+| model | val mAP50 | val mAP50-95 | test mAP50 | test mAP50-95 | params | ONNX |
+|---|---:|---:|---:|---:|---:|---:|
+| yolo26n | 0.745 | 0.608 | 0.742 | 0.609 | 2.5M | 9.4 MB |
+| yolo26s | 0.769 | 0.669 | 0.769 | 0.666 | 10.0M | 36.4 MB |
+
+The deck uses yolo26n: it is the one that stays real-time in a browser tab. Per-class precision, recall and AP, curves and
+confusion matrices are in `training/results/<name>/`; the dataset report is `dataset/REPORT.md`.
+
+🗝️ **The plot twist:** at 640 px the whole-image pass misses the tiny key in wide 2 MP scenes. Cutting the image into
+overlapping 640 px tiles (in the browser, same model) finds it, and the deck zooms in with a magnifying lens.
+
+## 🙏 Credits
+
+`@ultralytics/yolo` (AGPL-3.0) is vendored in `slides/vendor/yolo`. Fonts: Playfair Display, EB Garamond, Special Elite,
+JetBrains Mono (SIL Open Font License), self-hosted in `slides/fonts`. All scene images are synthetic.
+
+<p align="center">🕯️ <i>Case closed.</i> 🕯️</p>

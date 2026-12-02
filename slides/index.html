@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sherlock.py: Solving a Mystery Live with Computer Vision</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='26' cy='26' r='17' fill='none' stroke='%23c3954a' stroke-width='6'/><path d='M38 38l18 18' stroke='%23c3954a' stroke-width='8' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="css/deck.css">
+<link rel="stylesheet" href="css/slides.css">
+</head>
+<body>
+<div id="stage">
+
+<!-- ================================================================== 1. TITLE -->
+<section class="slide night title" data-title="Title" data-min="0">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <div class="gaslight"></div>
+  <div class="skyline"></div>
+  <p class="kicker a fade" style="--d:.2">Case No: DF-26-1205-KTH &nbsp;·&nbsp; GDG Kütahya &nbsp;·&nbsp; 5 December 2026</p>
+  <h1 class="a" style="--d:.5"><span class="brass">Sherlock</span><span class="dotpy">.py</span></h1>
+  <p class="subtitle a" style="--d:1">Solving a Mystery <em>Live</em> with Computer Vision</p>
+  <div class="lens a fade" style="--d:1.6"><div class="lens-glass"></div><div class="lens-handle"></div></div>
+  <div class="byline a" style="--d:1.9">
+    <img src="assets/avatar.jpg" alt="Onuralp Sezer">
+    <div><b>Onuralp Sezer</b><span>Senior Machine Learning Engineer</span></div>
+    <img class="ul" src="assets/ultralytics-logo-white.svg" alt="Ultralytics">
+  </div>
+  <div class="gdg a fade" style="--d:2.2"><span class="led b"></span><span class="led r"></span><span class="led y"></span><span class="led g"></span>GDG Kütahya</div>
+  <div class="stamp go" style="--d:2.6;--r:-10deg;right:170px;bottom:210px">Case Opened</div>
+  <aside class="notes">Good evening Kütahya! Tonight we solve a crime. Live, on stage, with Python and a webcam. I'm Onuralp, I work on Ultralytics YOLO. (0:00-0:45)</aside>
+</section>
+
+<!-- ================================================================== 2. WHOAMI -->
+<section class="slide dossier ch1" data-title="The Detective" data-min="0.75">
+  <div class="folder">
+    <div class="tab">PERSONNEL FILE</div>
+    <div class="clip"></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#00</b></span><span>CLASSIFIED: <b>PUBLIC</b></span></div>
+    <div class="cols" style="margin-top:40px;align-items:center">
+      <div class="mugshot a pop" style="--d:.3">
+        <img src="assets/avatar.jpg" alt="Onuralp Sezer">
+        <div class="height"></div>
+        <p class="typed">ONURALP SEZER</p>
+      </div>
+      <div class="grow">
+        <p class="kicker a" style="--d:.4">Subject profile</p>
+        <h2 class="a" style="--d:.5">Onuralp Sezer</h2>
+        <ul class="facts">
+          <li class="a" style="--d:.8"><span>Occupation</span>Senior Machine Learning Engineer, <b class="ulb">Ultralytics</b></li>
+          <li class="a" style="--d:1.0"><span>Known for</span>YOLO, edge &amp; browser inference, open source</li>
+          <li class="a" style="--d:1.2"><span>Weapon of choice</span><code>model.predict()</code></li>
+          <li class="a" style="--d:1.4"><span>Tonight</span>one crime, eighteen clues, zero servers</li>
+        </ul>
+      </div>
+    </div>
+    <div class="stamp go" style="--d:1.9;--r:8deg;right:90px;bottom:70px;font-size:40px">Cleared</div>
+  </div>
+  <aside class="notes">Quick intro. ML engineer at Ultralytics, I work on YOLO and on running it everywhere, phones, browsers, edge boxes. Tonight everything runs in this browser tab. (0:45-1:30)</aside>
+</section>
+
+<!-- ================================================================== 3. CHAPTER I -->
+<section class="slide night chapter" data-title="I. Opening the Case File" data-min="1.5">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <div class="gaslight"></div>
+  <p class="chno a fade" style="--d:.2">Chapter I</p>
+  <h2 class="a" style="--d:.45">Opening the Case File</h2>
+  <div class="rule a fade" style="--d:.8"></div>
+  <p class="quote a fade" style="--d:1.1">“It is a capital mistake to theorize before one has data.”</p>
+  <p class="cite a fade" style="--d:1.4">A Scandal in Bohemia, 1891</p>
+  <aside class="notes">Holmes said it in 1891, and it is still the first rule of machine learning: no data, no theory. (1:30-2:00)</aside>
+</section>
+
+<!-- ================================================================== 4. THE CASE -->
+<section class="slide dossier ch1" data-title="The Missing Kütahya Çini" data-min="2">
+  <div class="folder">
+    <div class="tab">INCIDENT REPORT</div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#01</b></span><span>04 DEC 2026 · 23:47</span></div>
+    <div class="cols" style="margin-top:34px">
+      <div class="grow">
+        <p class="kicker a" style="--d:.3">The Case of</p>
+        <h2 class="a" style="--d:.4">The Missing<br>Kütahya Çini</h2>
+        <p class="frag">Last night a hand-painted <em class="hl">Kütahya çini plate</em> vanished from the museum.</p>
+        <p class="frag">CCTV saw a figure in a <em class="hl">hat and mask</em>. The safe was open.</p>
+        <p class="frag">The thief left clues: footprints, fingerprints, a letter... and something <em class="hl">very small</em>.</p>
+        <p class="frag"><b>Our detective:</b> a 2.4M-parameter YOLO model, running in this browser tab.</p>
+      </div>
+      <div class="exhibit a pop" style="--d:.8">
+        <img class="photo" id="case-photo" style="--r:3deg" alt="Crime scene">
+        <span class="pin" style="left:48%;top:-6px"></span>
+        <p class="caption typed">EXHIBIT 01: gallery 3, 23:47</p>
+      </div>
+    </div>
+    <div class="stamp shown-on-last" style="--r:-10deg;right:110px;bottom:60px">Stolen</div>
+  </div>
+  <aside class="notes">The story. A museum night, a famous Kütahya çini plate is gone. Press → for each clue. Our detective is a nano YOLO model with about 2.4 million parameters, no Sherlock brain, just a lot of training. (2:00-3:00)</aside>
+</section>
+
+<!-- ================================================================== 5. 18 CLUES -->
+<section class="slide night" data-title="The 18 Clues" data-min="3" data-hook="clues">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <p class="kicker a fade" style="--d:.1">Evidence board</p>
+  <h2 class="a" style="--d:.2">Eighteen clues to find</h2>
+  <div class="clueboard" id="clueboard"></div>
+  <aside class="notes">These are the 18 classes our detector learns. People and what they wear, things they hold, and room evidence: markers, safe, case files, letters, footprints, fingerprints, and the tiny key. Every crop here is from our own dataset. (3:00-4:00)</aside>
+</section>
+
+<!-- ================================================================== 6. CHAPTER II -->
+<section class="slide night chapter" data-title="II. The Detective's Toolkit" data-min="4">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <div class="gaslight"></div>
+  <p class="chno a fade" style="--d:.2">Chapter II</p>
+  <h2 class="a" style="--d:.45">The Detective's Toolkit</h2>
+  <div class="rule a fade" style="--d:.8"></div>
+  <p class="quote a fade" style="--d:1.1">“You see, but you do not observe.”</p>
+  <p class="cite a fade" style="--d:1.4">A Scandal in Bohemia, 1891</p>
+  <aside class="notes">A camera sees. Computer vision observes. Let's look at the tools. (4:00-4:30)</aside>
+</section>
+
+<!-- ================================================================== 7. CV TASKS -->
+<section class="slide dossier ch2" data-title="Vision Tasks as Detective Tools" data-min="4.5">
+  <div class="folder">
+    <div class="tab">FORENSIC METHODS</div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#02</b></span><span>METHODS OF OBSERVATION</span></div>
+    <h2 class="a" style="--d:.2;margin-top:24px">Every task is an investigative tool</h2>
+    <div class="tools">
+      <div class="tool frag"><svg viewBox="0 0 200 140" class="t-detect"><rect class="obj" x="60" y="22" width="80" height="104" rx="30"/><circle class="obj" cx="100" cy="36" r="16"/><path class="br" d="M48 30v-14h14M152 30v-14h-14M48 110v14h14M152 110v14h-14"/><text x="54" y="12">person 0.94</text></svg>
+        <h3>Detection</h3><p>Who and what is in the room, and where?</p></div>
+      <div class="tool frag"><svg viewBox="0 0 200 140" class="t-seg"><path class="fill" d="M70 118c-14-6-20-30-14-52s22-40 44-42 40 14 42 36-6 48-26 56-32 8-46 2z"/><path class="edge" pathLength="1" d="M70 118c-14-6-20-30-14-52s22-40 44-42 40 14 42 36-6 48-26 56-32 8-46 2z"/></svg>
+        <h3>Segmentation</h3><p>The exact outline of a footprint, pixel by pixel.</p></div>
+      <div class="tool frag"><svg viewBox="0 0 200 140" class="t-pose"><g class="sk"><path d="M100 36v42M100 50l-26 18M100 50l30 10 18-22M100 78l-18 40M100 78l20 40"/><circle cx="100" cy="24" r="11"/></g><g class="kp"><circle cx="74" cy="68" r="5"/><circle cx="148" cy="38" r="5"/><circle cx="82" cy="118" r="5"/><circle cx="120" cy="118" r="5"/><circle cx="100" cy="78" r="5"/></g></svg>
+        <h3>Pose</h3><p>Body language: who reached for the safe?</p></div>
+      <div class="tool frag"><svg viewBox="0 0 200 140" class="t-ocr"><rect x="40" y="16" width="120" height="110" rx="6" class="paper"/><path class="line" d="M56 40h88M56 58h70M56 76h82M56 94h56"/><rect class="beam" x="40" y="30" width="120" height="16"/></svg>
+        <h3>OCR</h3><p>Read the letter the thief left behind.</p></div>
+      <div class="tool frag"><svg viewBox="0 0 200 140" class="t-track"><path class="trail" d="M20 110 C60 100 80 40 120 50 S170 30 186 26"/><circle class="dot" r="9"/><text x="132" y="92">id:7</text></svg>
+        <h3>Tracking</h3><p>Follow one suspect across CCTV frames.</p></div>
+    </div>
+    <p class="toolnote a fade" style="--d:.6"><b>Ultralytics YOLO</b> covers detect · segment · pose · classify · obb · track, with one API. OCR pairs a detector with a text reader.</p>
+  </div>
+  <aside class="notes">Press → five times. Detection gives boxes and names. Segmentation gives the exact shape. Pose gives skeleton keypoints, great for body language. OCR reads text. Tracking keeps an id on the same person between frames. Ultralytics YOLO does detect, segment, pose, classify, OBB and tracking with the same API. (4:30-6:30)</aside>
+</section>
+
+<!-- ================================================================== 8. ELEMENTARY -->
+<section class="slide night" data-title="Elementary: Three Lines" data-min="6.5">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <p class="kicker a fade" style="--d:.1">Elementary, my dear Python</p>
+  <h2 class="a" style="--d:.2">Three lines to a detective</h2>
+  <div class="cols">
+    <div class="code reveal a" data-file="investigate.py" style="--d:.4;width:1080px"><span class="ln" style="--i:0"><span class="k">from</span> ultralytics <span class="k">import</span> YOLO</span><span class="ln" style="--i:1"> </span><span class="ln" style="--i:2">model = <span class="f">YOLO</span>(<span class="s">"yolo26n.pt"</span>)            <span class="c"># detect</span></span><span class="ln" style="--i:3">results = <span class="f">model</span>(<span class="s">"crime_scene.jpg"</span>)</span><span class="ln" style="--i:4">results[<span class="n">0</span>].<span class="f">show</span>()</span><span class="ln" style="--i:5"> </span><span class="ln" style="--i:6"><span class="f">YOLO</span>(<span class="s">"yolo26n-seg.pt"</span>)   <span class="c"># segment the footprint</span></span><span class="ln" style="--i:7"><span class="f">YOLO</span>(<span class="s">"yolo26n-pose.pt"</span>)  <span class="c"># read the body language</span></span><span class="ln" style="--i:8">model.<span class="f">track</span>(<span class="s">"cctv.mp4"</span>)   <span class="c"># follow the suspect</span></span></div>
+    <div class="grow">
+      <div class="card a" style="--d:2.4"><h3 class="brass">Same API, every task</h3><p class="soft small" style="margin-top:10px">detect · segment · pose · classify · obb · track</p></div>
+      <div class="card a" style="--d:2.8;margin-top:28px"><h3 class="brass">YOLO26n</h3><p class="soft small" style="margin-top:10px">the nano model, made for small devices and the browser</p></div>
+    </div>
+  </div>
+  <aside class="notes">pip install ultralytics, and three lines. Swap the weights file to change the task. Today we use YOLO26n, the smallest one. (6:30-8:00)</aside>
+</section>
+
+<!-- ================================================================== 9. COCO GAP -->
+<section class="slide dossier ch2" data-title="Why a Custom Dataset" data-min="8" data-hook="coco">
+  <div class="folder">
+    <div class="tab">INTERROGATION</div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#03</b></span><span>WITNESS: COCO-80</span></div>
+    <h2 class="a" style="--d:.2;margin-top:24px">The usual witness knows <span class="red" id="coco-n">4</span> of our 18 clues</h2>
+    <p class="soft a" style="--d:.4;font-size:30px">A model trained on COCO's 80 classes has never seen a çini plate, a fingerprint or an evidence marker.</p>
+    <div class="cocogrid" id="cocogrid"></div>
+    <p class="frag verdict">So we have to <em class="hl">forge our own evidence</em>.</p>
+  </div>
+  <aside class="notes">COCO has person, umbrella, cell phone and vase. That's it. No hats, no glasses, no masks, no keys, no fingerprints, no çini. The pretrained model is a witness who saw only part of the scene. We need our own data. (8:00-10:00)</aside>
+</section>
+
+<!-- ================================================================== 10. CHAPTER III -->
+<section class="slide night chapter" data-title="III. Forging the Evidence" data-min="10">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <div class="gaslight"></div>
+  <p class="chno a fade" style="--d:.2">Chapter III</p>
+  <h2 class="a" style="--d:.45">Forging the Evidence</h2>
+  <div class="rule a fade" style="--d:.8"></div>
+  <p class="quote a fade" style="--d:1.1">“Data! Data! Data! I can't make bricks without clay.”</p>
+  <p class="cite a fade" style="--d:1.4">The Adventure of the Copper Beeches, 1892</p>
+  <aside class="notes">I had zero photos of stolen çini. So I made them. (10:00-10:20)</aside>
+</section>
+
+<!-- ================================================================== 11. PIPELINE -->
+<section class="slide night" data-title="The Pipeline" data-min="10.3" data-hook="pipe">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <p class="kicker a fade" style="--d:.1">From nothing to a detective</p>
+  <h2 class="a" style="--d:.2">The evidence pipeline</h2>
+  <div class="pipeline">
+    <svg class="wires" viewBox="0 0 1680 300" preserveAspectRatio="none"><path pathLength="1" d="M300 150H460"/><path pathLength="1" d="M720 150H880"/><path pathLength="1" d="M1140 150H1300"/><circle class="pulse" r="9"/></svg>
+    <div class="node frag" data-n="1"><div class="ic"><svg viewBox="0 0 48 48"><path d="M24 6C13 6 6 14 6 23c0 8 6 12 11 12 3 0 4 2 4 4 0 3 2 4 4 4 10 0 17-8 17-18S35 6 24 6z"/><circle cx="16" cy="20" r="3"/><circle cx="24" cy="14" r="3"/><circle cx="33" cy="19" r="3"/></svg></div><h3>ComfyUI</h3><p data-k="gen">synthetic scenes</p></div>
+    <div class="node frag" data-n="2"><div class="ic"><svg viewBox="0 0 48 48"><circle cx="20" cy="20" r="12"/><path d="M29 29l12 12"/><path d="M14 20h12M20 14v12" opacity=".6"/></svg></div><h3>Auto-label</h3><p data-k="lab">SAM 3 + Qwen3-VL</p></div>
+    <div class="node frag" data-n="3"><div class="ic"><svg viewBox="0 0 48 48"><path d="M6 38l10-12 8 6 9-14 9 8"/><path d="M6 42h36"/></svg></div><h3>Train</h3><p data-k="train">YOLO26n</p></div>
+    <div class="node frag" data-n="4"><div class="ic"><svg viewBox="0 0 48 48"><path d="M27 4L10 27h12l-3 17 19-25H25z"/></svg></div><h3>ONNX / WebGPU</h3><p data-k="web">in the browser</p></div>
+  </div>
+  <div class="pipe-stats frag" id="pipe-stats"></div>
+  <aside class="notes">Press → for each step. Generate scenes with ComfyUI on two DGX Spark boxes, auto-label with SAM 3 and a vision-language model as a second opinion, train YOLO26n with Ultralytics, export to ONNX and run it in the browser with WebGPU. (10:20-11:00)</aside>
+</section>
+
+<!-- ================================================================== 12. COMFYUI LAYOUT -->
+<section class="slide dossier ch3" data-title="ComfyUI Layout Prompts" data-min="11" data-hook="layout">
+  <div class="folder">
+    <div class="tab">FORGERY WORKSHOP</div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#04</b></span><span>COMFYUI · MOSS-IMAGE</span></div>
+    <h2 class="a" style="--d:.2;margin-top:20px">Prompting with a floor plan</h2>
+    <div class="cols" style="gap:50px">
+      <div class="code a" data-file="layout prompt" style="--d:.4;font-size:21px;width:760px;line-height:1.5" id="layout-json"></div>
+      <div class="grow">
+        <div class="layout-wrap a pop hud" style="--d:.7" id="layout-wrap"><img id="layout-img" alt="generated scene"><svg id="layout-svg"></svg><div class="scanline" style="--d:1"></div></div>
+        <p class="legend a fade" style="--d:1.4"><span class="sw plan"></span>planned box (a hint) <span class="sw lab"></span>final label (auto-annotated)</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">ComfyUI with the MOSS-Image model takes a layout prompt: a caption for the scene plus a caption and a box per object. The model treats boxes as hints, it moves things and adds extra objects, so the plan is never used as the label. Labels come from the next step. Dashed: the plan. Solid cyan: the final labels. (11:00-12:00)</aside>
+</section>
+
+<!-- ================================================================== 13. SCENE MIX -->
+<section class="slide night" data-title="Scene Mix" data-min="12">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <p class="kicker a fade" style="--d:.1">Lighting, angles, occlusion, blur</p>
+  <h2 class="a" style="--d:.2">Seven kinds of crime scene</h2>
+  <div class="scenes" id="scenes"></div>
+  <aside class="notes">Close-ups for small and rare clues, desks shot from above, people with accessories, wide crime scenes, CCTV angles, high-resolution scenes with tiny objects for the plot twist later, and hard negatives. Different light: desk lamp, fluorescent, gaslight, night camera. (12:00-12:45)</aside>
+</section>
+
+<!-- ================================================================== 14. HARD NEGATIVES -->
+<section class="slide dossier ch3" data-title="Hard Negatives" data-min="12.75">
+  <div class="folder">
+    <div class="tab">SILVER BLAZE</div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#05</b></span><span>HARD NEGATIVES</span></div>
+    <div class="cols" style="margin-top:28px">
+      <div style="width:700px">
+        <p class="kicker a" style="--d:.2">The curious incident</p>
+        <h2 class="a" style="--d:.3">The dog that did <em>not</em> bark</h2>
+        <p class="a" style="--d:.6">Mugs, blank paper, yellow sticky notes, black boxes, dark monitors.</p>
+        <p class="a" style="--d:.9">Each image has an <em class="hl">empty label file</em>. It teaches the model what <b>not</b> to report.</p>
+        <p class="a stat" style="--d:1.2"><b id="neg-pct">13%</b> of the dataset is innocent</p>
+      </div>
+      <div class="grow negs" id="negs"></div>
+    </div>
+  </div>
+  <aside class="notes">In Silver Blaze the clue is the dog that did not bark. For a detector, the clue is the image with nothing in it. Yellow sticky notes look like evidence markers, black boxes look like safes. Without these, the demo on stage would see evidence everywhere. (12:45-13:15)</aside>
+</section>
+
+<!-- ================================================================== 15. AUTO LABEL -->
+<section class="slide dossier ch3" data-title="Auto-Annotation" data-min="13.25" data-hook="vlm">
+  <div class="folder">
+    <div class="tab">FORENSIC LAB</div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#06</b></span><span>SAM 3 · QWEN3-VL</span></div>
+    <h2 class="a" style="--d:.2;margin-top:20px">Two experts label every image</h2>
+    <div class="lab">
+      <div class="labstep a" style="--d:.4"><b>1</b><h3>SAM 3</h3><p>27 text prompts, like <code>"yellow numbered tent card"</code>, return masks and boxes for all 18 classes</p></div>
+      <div class="labstep a" style="--d:.7"><b>2</b><h3>Colour rule</h3><p>Cobalt and turquoise in the mask? <span class="red">çini</span>. Plain? <span>vase</span>. Not sure? ask the expert</p></div>
+      <div class="labstep a" style="--d:1"><b>3</b><h3>Qwen3-VL</h3><p>Borderline boxes go to a vision-language model as a crop: <i>“Is this a key? yes / no”</i></p></div>
+    </div>
+    <div class="verdicts frag" id="verdicts"></div>
+    <p class="labstats frag" id="labstats"></p>
+  </div>
+  <aside class="notes">SAM 3 finds objects from short text prompts. Confident boxes are kept. Borderline ones get a second opinion: we crop the box with context, draw it in red, and ask Qwen3-VL a yes or no question. Çini versus plain vase is decided by colour first, and the VLM breaks ties. Then I checked sample grids by eye before training. (13:15-14:00)</aside>
+</section>
+
+<!-- ================================================================== 16. DATASET REPORT -->
+<section class="slide night" data-title="Dataset Report" data-min="14">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <p class="kicker a fade" style="--d:.1">Evidence locker inventory</p>
+  <h2 class="a" style="--d:.2">The dataset</h2>
+  <div class="cols">
+    <div class="dsstats" id="dsstats"></div>
+    <div class="grow"><svg id="dist" class="dist a fade" style="--d:.6" viewBox="0 0 1100 700"></svg></div>
+  </div>
+  <aside class="notes">The final dataset: images, boxes, splits. Bars are instances per class. Person is the most common, of course; rare clues were boosted with close-up scenes. (14:00-14:30)</aside>
+</section>
+
+<!-- ================================================================== 17. TRAINING -->
+<section class="slide dossier ch3" data-title="Training YOLO26n" data-min="14.5" data-hook="train">
+  <div class="folder">
+    <div class="tab">TRAINING LOG</div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#07</b></span><span id="train-meta">ULTRALYTICS · DGX SPARK</span></div>
+    <h2 class="a" style="--d:.2;margin-top:20px">Training the detective</h2>
+    <div class="cols" style="gap:46px">
+      <div style="width:740px">
+        <div class="code a" data-file="train.py" style="--d:.4;font-size:23px;line-height:1.55" id="train-code"></div>
+        <div class="metrics" id="metrics"></div>
+      </div>
+      <div class="grow">
+        <svg id="curve" class="curve a fade" style="--d:.8" viewBox="0 0 900 560"></svg>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Train with one call. These are the real numbers from the validation split. The curve is mAP50-95 per epoch, logged live to Ultralytics Platform. (14:30-15:00)</aside>
+</section>
+
+<!-- ================================================================== 18. PER CLASS + CONFUSION -->
+<section class="slide dossier ch3" data-title="Per-class Results" data-min="15">
+  <div class="folder">
+    <div class="tab">CROSS-EXAMINATION</div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#08</b></span><span>VALIDATION SPLIT</span></div>
+    <h2 class="a" style="--d:.2;margin-top:20px">Which clues are hard?</h2>
+    <div class="cols" style="gap:40px">
+      <svg id="perclass" class="a fade" style="--d:.4;width:900px;height:720px" viewBox="0 0 900 720"></svg>
+      <div class="grow cm-wrap a pop" style="--d:.8"><img id="cm" alt="confusion matrix"><p class="caption typed">normalized confusion matrix</p></div>
+    </div>
+  </div>
+  <aside class="notes">Per-class mAP50. Big, distinctive things are easy. Tiny keys, fingerprints and footprints are the hard ones, and that sets up the plot twist. The confusion matrix shows what gets mixed up. (15:00-15:30)</aside>
+</section>
+
+<!-- ================================================================== 19. CHAPTER IV -->
+<section class="slide night chapter" data-title="IV. Live Investigation" data-min="15.5">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <div class="gaslight"></div>
+  <p class="chno a fade" style="--d:.2">Chapter IV</p>
+  <h2 class="a" style="--d:.45">The Live Investigation</h2>
+  <div class="rule a fade" style="--d:.8"></div>
+  <p class="quote a fade" style="--d:1.1">“The game is afoot.”</p>
+  <p class="cite a fade" style="--d:1.4">The Adventure of the Abbey Grange, 1904</p>
+  <aside class="notes">Now the fun part. Everything you see next runs in this browser tab. No server. (15:30-15:45)</aside>
+</section>
+
+<!-- ================================================================== 20. LIVE DEMO -->
+<section class="slide night live" data-title="Live Demo" data-min="15.75" data-hook="live">
+  <div class="livegrid">
+    <div class="viewer hud">
+      <canvas id="live-canvas" width="1280" height="720"></canvas>
+      <div class="overlay" id="live-overlay"></div>
+      <div class="rec"><span class="led r blink"></span><span id="live-src-label">LIVE</span></div>
+      <div class="coords readout" id="live-coords"></div>
+    </div>
+    <div class="panel">
+      <p class="kicker" style="margin-bottom:10px">Investigation console</p>
+      <div class="seg" role="group" aria-label="model"><button data-model="sherlock" class="on">Sherlock</button><button data-model="pose">Pose</button><button data-model="both">Both</button></div>
+      <div class="seg" role="group" aria-label="source"><button data-src="cam" class="on">Webcam</button><button data-src="evidence">Evidence</button><button data-src="cctv">CCTV</button></div>
+      <label class="conf">confidence <b id="conf-v">0.40</b><input id="conf" type="range" min="0.05" max="0.95" step="0.05" value="0.40"></label>
+      <div class="chips" id="chips"></div>
+      <div class="tele">
+        <div><span>fps</span><b id="t-fps">-</b></div>
+        <div><span>inference</span><b id="t-ms">-</b></div>
+        <div><span>device</span><b id="t-dev">-</b></div>
+        <div><span>clues</span><b id="t-n">-</b></div>
+      </div>
+      <div class="evlog" id="evlog"></div>
+    </div>
+  </div>
+  <aside class="notes">LIVE. Webcam first: show the props, hat, glasses, mask, phone, magnifying glass, the çini plate, the evidence markers. Slider changes confidence. Chips filter classes. M switches Sherlock / Pose / Both, C switches webcam / evidence photos / CCTV. If the webcam fails it falls back to evidence photos by itself. (15:45-20:00)</aside>
+</section>
+
+<!-- ================================================================== 21. PLOT TWIST -->
+<section class="slide night twist" data-title="Plot Twist: the Tiny Key" data-min="20" data-hook="twist">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <div class="twist-head">
+    <div><p class="kicker">Plot twist</p><h2 style="margin:0">Where is the key?</h2></div>
+    <div class="seg"><button data-tw="std" class="on">640 · whole image</button><button data-tw="tile">Tiled · <span id="tw-grid">3×2</span></button></div>
+    <div class="tele small-tele"><div><span>keys</span><b id="tw-keys">-</b></div><div><span>clues</span><b id="tw-n">-</b></div><div><span>time</span><b id="tw-ms">-</b></div></div>
+  </div>
+  <div class="twist-view hud"><canvas id="twist-canvas"></canvas><div class="overlay" id="twist-overlay"></div><div class="lensfx" id="lensfx"></div></div>
+  <div class="twist-thumbs" id="twist-thumbs"></div>
+  <div class="stamp" id="clue-stamp" style="--r:-8deg;left:110px;bottom:70px">Clue Found</div>
+  <aside class="notes">A 2-megapixel scene squeezed into 640 pixels: the key becomes a few pixels and the model misses it. Press T or click Tiled: we cut the image into overlapping tiles, run the model on each, merge the boxes. The key appears. Same model, same weights, just looking closer, like Holmes with his lens. Thumbnails switch scenes. (20:00-23:00)</aside>
+</section>
+
+<!-- ================================================================== 22. CHAPTER V -->
+<section class="slide night chapter" data-title="V. Under the Hood" data-min="23">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <div class="gaslight"></div>
+  <p class="chno a fade" style="--d:.2">Chapter V</p>
+  <h2 class="a" style="--d:.45">Under the Hood</h2>
+  <div class="rule a fade" style="--d:.8"></div>
+  <p class="quote a fade" style="--d:1.1">“My mind rebels at stagnation. Give me problems, give me work.”</p>
+  <p class="cite a fade" style="--d:1.4">The Sign of the Four, 1890</p>
+  <aside class="notes">How did that run in a browser? (23:00-23:15)</aside>
+</section>
+
+<!-- ================================================================== 23. ONNX WEBGPU -->
+<section class="slide dossier ch5" data-title="ONNX + WebGPU" data-min="23.25">
+  <div class="folder">
+    <div class="tab">THE MECHANISM</div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#09</b></span><span>ONNX · WEBGPU</span></div>
+    <h2 class="a" style="--d:.2;margin-top:20px">From <code>.pt</code> to a browser tab</h2>
+    <div class="chain">
+      <div class="link a" style="--d:.4"><b>best.pt</b><span>PyTorch weights</span></div><i class="arrow a fade" style="--d:.6"></i>
+      <div class="link a" style="--d:.7"><b>.onnx</b><span id="onnx-size">opset 17</span></div><i class="arrow a fade" style="--d:.9"></i>
+      <div class="link a" style="--d:1"><b>@ultralytics/yolo</b><span>ONNX Runtime Web</span></div><i class="arrow a fade" style="--d:1.2"></i>
+      <div class="link gpu a" style="--d:1.3"><b>WebGPU</b><span>your laptop GPU</span></div>
+    </div>
+    <div class="cols" style="gap:40px;margin-top:36px">
+      <div class="code a" data-file="export.py" style="--d:1.5;font-size:24px;width:700px"><span class="ln"><span class="k">from</span> ultralytics <span class="k">import</span> YOLO</span><span class="ln"> </span><span class="ln">model = <span class="f">YOLO</span>(<span class="s">"sherlock.pt"</span>)</span><span class="ln">model.<span class="f">export</span>(format=<span class="s">"onnx"</span>)</span></div>
+      <div class="code a" data-file="live.js" style="--d:1.8;font-size:24px;flex:1"><span class="ln"><span class="k">import</span> { YOLO } <span class="k">from</span> <span class="s">"@ultralytics/yolo"</span>;</span><span class="ln"> </span><span class="ln"><span class="k">const</span> model = <span class="k">await</span> YOLO.<span class="f">load</span>(<span class="s">"sherlock.onnx"</span>);</span><span class="ln"><span class="k">const</span> r = <span class="k">await</span> model.<span class="f">predict</span>(video, { conf: <span class="n">0.4</span> });</span></div>
+    </div>
+    <p class="frag privacy">No server, no upload: <em class="hl">the evidence never leaves the laptop.</em> <span id="measured"></span></p>
+  </div>
+  <aside class="notes">One export call to ONNX. In the browser, the @ultralytics/yolo package loads it with ONNX Runtime Web and runs it on WebGPU, falling back to CPU if there is no GPU. Privacy is a feature: frames never leave the machine. (23:15-25:00)</aside>
+</section>
+
+<!-- ================================================================== 24. REAL WORLD -->
+<section class="slide night" data-title="Real-World Cases" data-min="25">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <p class="kicker a fade" style="--d:.1">Beyond Baker Street</p>
+  <h2 class="a" style="--d:.2">Detective tricks, real cases</h2>
+  <div class="cases">
+    <div class="case a" style="--d:.4"><b class="led b"></b><h3>Synthetic evidence</h3><p>Rare defects in factories, dangerous situations, products not launched yet</p></div>
+    <div class="case a" style="--d:.55"><b class="led r"></b><h3>Hard negatives</h3><p>Retail shelves and security cameras that must not raise false alarms</p></div>
+    <div class="case a" style="--d:.7"><b class="led y"></b><h3>Look closer: tiling</h3><p>Drones, satellite images, PCB inspection, crowd counting</p></div>
+    <div class="case a" style="--d:.85"><b class="led g"></b><h3>Two expert opinions</h3><p>Auto-labeling with a VLM as reviewer cuts labeling time from weeks to hours</p></div>
+    <div class="case a" style="--d:1"><b class="led u"></b><h3>Edge &amp; browser</h3><p>Privacy-first apps, kiosks, classrooms, no GPU server bill</p></div>
+    <div class="case a" style="--d:1.15"><b class="led" style="color:var(--brass)"></b><h3>Same API everywhere</h3><p>ONNX, TensorRT, CoreML, TFLite: one <code>export()</code> per device</p></div>
+  </div>
+  <aside class="notes">Each trick from tonight maps to a real job. Synthetic data for rare defects. Hard negatives for anything with alarms. Tiling for drones and satellites. VLM review for labeling at scale. Browser inference for privacy. (25:00-27:00)</aside>
+</section>
+
+<!-- ================================================================== 25. CASE CLOSED -->
+<section class="slide dossier ch4" data-title="Case Closed" data-min="27">
+  <div class="folder">
+    <div class="tab">FINAL REPORT</div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#10</b></span><span>SOLVED</span></div>
+    <p class="kicker a" style="--d:.2;margin-top:30px">Summary of findings</p>
+    <h2 class="a" style="--d:.3">How the case was solved</h2>
+    <ol class="findings">
+      <li class="a" style="--d:.6"><b>No data? Forge it.</b> ComfyUI layout prompts + hard negatives.</li>
+      <li class="a" style="--d:.9"><b>Get a second opinion.</b> SAM 3 labels, a VLM double-checks.</li>
+      <li class="a" style="--d:1.2"><b>Look closer.</b> Tiling finds what 640 pixels hide.</li>
+      <li class="a" style="--d:1.5"><b>Run it where the evidence is.</b> ONNX + WebGPU, in the browser.</li>
+    </ol>
+    <div class="stamp go" style="--d:2.1;--r:-11deg;right:110px;bottom:80px;font-size:80px">Case Closed</div>
+  </div>
+  <aside class="notes">Four lessons. Forge data when you have none. Use a second model to check the first. Look closer for small things. And run the model where the data is. (27:00-28:00)</aside>
+</section>
+
+<!-- ================================================================== 26. Q&A -->
+<section class="slide night thanks" data-title="Questions" data-min="28">
+  <div class="fog"><i></i><i></i><i></i></div>
+  <div class="gaslight"></div>
+  <p class="kicker a fade" style="--d:.1">Any questions for the detective?</p>
+  <h2 class="a" style="--d:.2">Teşekkürler!</h2>
+  <div class="qrs">
+    <a class="qr a pop" style="--d:.5" id="qr-docs" target="_blank" rel="noopener"><div class="code-qr"></div><h3>Ultralytics Docs</h3><p>every vision task</p></a>
+    <a class="qr a pop" style="--d:.7" id="qr-repo" target="_blank" rel="noopener"><div class="code-qr"></div><h3>This talk</h3><p>dataset · model · slides</p></a>
+    <a class="qr a pop" style="--d:.9" id="qr-linkedin" target="_blank" rel="noopener"><div class="code-qr"></div><h3>LinkedIn</h3><p>@onuralpszr</p></a>
+  </div>
+  <div class="byline small-by a fade" style="--d:1.2"><img class="ul" src="assets/ultralytics-logo-white.svg" alt="Ultralytics"><span class="gdg"><span class="led b"></span><span class="led r"></span><span class="led y"></span><span class="led g"></span>GDG Kütahya · 5 December 2026</span></div>
+  <aside class="notes">Thank you! Scan the codes: Ultralytics docs, this talk's repo with the dataset, model and slides, and my LinkedIn. Questions! (28:00-30:00)</aside>
+</section>
+
+</div>
+<div id="progress"></div>
+<div id="pace"></div>
+<div id="clock"></div>
+<div id="overview"></div>
+<div id="hint">→ / space next · ← back · F fullscreen · O overview · N notes · K clock</div>
+
+<script src="js/data.js"></script>
+<script src="js/deck.js"></script>
+<script type="module" src="js/live.js"></script>
+</body>
+</html>

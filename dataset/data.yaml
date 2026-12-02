@@ -1,0 +1,24 @@
+# Sherlock.py: The Case of the Stolen Kutahya Cini (synthetic, ComfyUI + SAM 3 + Qwen3-VL labels)
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: person
+  1: hat
+  2: glasses
+  3: suspect_mask
+  4: wristwatch
+  5: phone
+  6: umbrella
+  7: magnifying_glass
+  8: evidence_marker
+  9: stolen_cini
+  10: vase
+  11: framed_picture
+  12: safe
+  13: case_file
+  14: letter
+  15: footprint
+  16: fingerprint
+  17: tiny_key

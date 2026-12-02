@@ -1,0 +1,582 @@
+{
+  "small": [
+    {
+      "seed": 0,
+      "size": [
+        1792,
+        1024
+      ],
+      "caption": "Realistic high resolution wide angle photo of a museum storage room, lots of fine detail, dim moody light.",
+      "objects": [
+        {
+          "class": "person",
+          "caption": "a detective in a brown overcoat standing still, holding an antique silver magnifying glass, wearing a black domino eye mask"
+        },
+        {
+          "class": "magnifying_glass",
+          "caption": "an antique silver magnifying glass"
+        },
+        {
+          "class": "suspect_mask",
+          "caption": "a black domino eye mask"
+        },
+        {
+          "class": "tiny_key",
+          "caption": "a tiny brass key lying far away, very small in the frame"
+        },
+        {
+          "class": "letter",
+          "caption": "an old yellowed envelope"
+        },
+        {
+          "class": "vase",
+          "caption": "a green glass vase"
+        }
+      ]
+    },
+    {
+      "seed": 74,
+      "size": [
+        1664,
+        1088
+      ],
+      "caption": "Realistic high resolution handheld wide shot of a museum storage room, lots of fine detail, harsh overhead fluorescent light.",
+      "objects": [
+        {
+          "class": "person",
+          "caption": "a young woman with curly hair leaning on a wall, holding an antique silver magnifying glass"
+        },
+        {
+          "class": "magnifying_glass",
+          "caption": "an antique silver magnifying glass"
+        },
+        {
+          "class": "tiny_key",
+          "caption": "a small silver key lying far away, very small in the frame"
+        },
+        {
+          "class": "wristwatch",
+          "caption": "a brown leather strap analog wristwatch lying far away, very small in the frame"
+        },
+        {
+          "class": "stolen_cini",
+          "caption": "an ornate Kutahya cini ceramic plate with cobalt blue and turquoise tulip and carnation patterns on white"
+        }
+      ]
+    },
+    {
+      "seed": 78,
+      "size": [
+        1920,
+        1088
+      ],
+      "caption": "Realistic high resolution crime scene photography, wide shot of a hallway of an old mansion, lots of fine detail, cold blue night light.",
+      "objects": [
+        {
+          "class": "person",
+          "caption": "a woman in a red jacket talking, holding an open dark green umbrella"
+        },
+        {
+          "class": "umbrella",
+          "caption": "an open dark green umbrella"
+        },
+        {
+          "class": "tiny_key",
+          "caption": "a tiny antique skeleton key lying far away, very small in the frame"
+        },
+        {
+          "class": "tiny_key",
+          "caption": "a small silver key lying far away, very small in the frame"
+        },
+        {
+          "class": "framed_picture",
+          "caption": "a framed map of old London"
+        }
+      ]
+    }
+  ],
+  "closeup": [
+    {
+      "seed": 1,
+      "size": [
+        816,
+        816
+      ],
+      "caption": "Realistic close-up handheld phone photo of a yellow folded plastic crime scene evidence marker tent with the black number 2 on a marble side table, cold blue night light.",
+      "objects": [
+        {
+          "class": "evidence_marker",
+          "caption": "a yellow folded plastic crime scene evidence marker tent with the black number 2"
+        },
+        {
+          "class": "case_file",
+          "caption": "a stack of manila folders stamped CONFIDENTIAL"
+        },
+        {
+          "class": "fingerprint",
+          "caption": "a black dusted fingerprint on a mirror"
+        }
+      ]
+    },
+    {
+      "seed": 14,
+      "size": [
+        1072,
+        608
+      ],
+      "caption": "Realistic close-up DSLR photo, shallow depth of field of a magnifying glass with a leather-wrapped handle on a cluttered detective desk, overcast daylight.",
+      "objects": [
+        {
+          "class": "magnifying_glass",
+          "caption": "a magnifying glass with a leather-wrapped handle"
+        },
+        {
+          "class": "fingerprint",
+          "caption": "a fingerprint dusted with white powder on dark glass on a glossy black tabletop"
+        },
+        {
+          "class": "evidence_marker",
+          "caption": "a yellow folded plastic crime scene evidence marker tent with the black number 9"
+        }
+      ]
+    },
+    {
+      "seed": 18,
+      "size": [
+        1072,
+        608
+      ],
+      "caption": "Realistic close-up DSLR photo, shallow depth of field of a black wall safe with a digital keypad , flash photography.",
+      "objects": [
+        {
+          "class": "safe",
+          "caption": "a black wall safe with a digital keypad"
+        },
+        {
+          "class": "evidence_marker",
+          "caption": "a yellow folded plastic crime scene evidence marker tent with the black number 4"
+        }
+      ]
+    }
+  ],
+  "negative": [
+    {
+      "seed": 2,
+      "size": [
+        816,
+        816
+      ],
+      "caption": "Realistic photo from the doorway of a reception counter with only everyday objects, harsh overhead fluorescent light. No people, no keys, no masks, no hats, no picture frames, no vases.",
+      "objects": [
+        {
+          "class": null,
+          "caption": "a black speaker"
+        },
+        {
+          "class": null,
+          "caption": "a stack of books"
+        }
+      ]
+    },
+    {
+      "seed": 15,
+      "size": [
+        816,
+        816
+      ],
+      "caption": "Realistic crime scene photography, wide shot of an empty hallway with only everyday objects, overcast daylight. No people, no keys, no masks, no hats, no picture frames, no vases.",
+      "objects": [
+        {
+          "class": null,
+          "caption": "a stack of books"
+        },
+        {
+          "class": null,
+          "caption": "a keyboard and mouse"
+        }
+      ]
+    },
+    {
+      "seed": 20,
+      "size": [
+        1072,
+        608
+      ],
+      "caption": "Realistic handheld wide shot of a reception counter with only everyday objects, warm desk lamp light. No people, no keys, no masks, no hats, no picture frames, no vases.",
+      "objects": [
+        {
+          "class": null,
+          "caption": "a black computer monitor turned off"
+        },
+        {
+          "class": null,
+          "caption": "a desk lamp"
+        },
+        {
+          "class": null,
+          "caption": "a stack of books"
+        },
+        {
+          "class": null,
+          "caption": "a plain white coffee mug"
+        }
+      ]
+    }
+  ],
+  "desk": [
+    {
+      "seed": 3,
+      "size": [
+        672,
+        976
+      ],
+      "caption": "Realistic three-quarter view photo of case evidence laid out on a dark wooden desk, warm desk lamp light.",
+      "objects": [
+        {
+          "class": "glasses",
+          "caption": "thick black-framed glasses"
+        },
+        {
+          "class": "evidence_marker",
+          "caption": "a yellow folded plastic crime scene evidence marker tent with the black number 4"
+        },
+        {
+          "class": "fingerprint",
+          "caption": "a black dusted fingerprint on a white sheet of paper"
+        },
+        {
+          "class": "letter",
+          "caption": "a white envelope with a stamp and address"
+        },
+        {
+          "class": "case_file",
+          "caption": "a thick black binder of case documents"
+        },
+        {
+          "class": null,
+          "caption": "a water bottle"
+        },
+        {
+          "class": null,
+          "caption": "a plain white dinner plate"
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "size": [
+        816,
+        816
+      ],
+      "caption": "Realistic three-quarter view photo of case evidence laid out on a dark wooden desk, flickering gaslight glow.",
+      "objects": [
+        {
+          "class": "magnifying_glass",
+          "caption": "an antique silver magnifying glass"
+        },
+        {
+          "class": "letter",
+          "caption": "a white envelope with a stamp and address"
+        },
+        {
+          "class": "case_file",
+          "caption": "a worn brown file folder tied with a string"
+        },
+        {
+          "class": "fingerprint",
+          "caption": "a smudged black fingerprint on a drinking glass"
+        },
+        {
+          "class": "wristwatch",
+          "caption": "a vintage silver wristwatch with a round face"
+        },
+        {
+          "class": null,
+          "caption": "a desk lamp"
+        },
+        {
+          "class": null,
+          "caption": "a black cardboard box"
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "size": [
+        928,
+        720
+      ],
+      "caption": "Realistic three-quarter view photo of case evidence laid out on a grey office desk, flickering gaslight glow.",
+      "objects": [
+        {
+          "class": "letter",
+          "caption": "a sealed envelope with a red wax seal"
+        },
+        {
+          "class": "stolen_cini",
+          "caption": "a decorative Kutahya cini plate with turquoise rumi patterns and a cobalt blue rim"
+        },
+        {
+          "class": "fingerprint",
+          "caption": "an inked fingerprint on a white card on a fingerprint record card"
+        }
+      ]
+    }
+  ],
+  "room": [
+    {
+      "seed": 5,
+      "size": [
+        1072,
+        608
+      ],
+      "caption": "Realistic photo from the doorway of a living room with a fireplace after a theft, a crime scene, soft window daylight.",
+      "objects": [
+        {
+          "class": "person",
+          "caption": "a woman in a dark wool coat looking over the shoulder"
+        },
+        {
+          "class": "footprint",
+          "caption": "a dusty boot print on white floor tiles"
+        },
+        {
+          "class": "stolen_cini",
+          "caption": "a decorative Kutahya cini plate with turquoise rumi patterns and a cobalt blue rim"
+        },
+        {
+          "class": "vase",
+          "caption": "a tall plain white porcelain vase"
+        }
+      ]
+    },
+    {
+      "seed": 10,
+      "size": [
+        976,
+        672
+      ],
+      "caption": "Realistic crime scene photography, wide shot of a train station platform after a theft, a crime scene, flash photography.",
+      "objects": [
+        {
+          "class": "person",
+          "caption": "a woman in a dark wool coat leaning on a wall, wearing a gold wristwatch on the wrist, wearing an ornate Venetian masquerade eye mask"
+        },
+        {
+          "class": "wristwatch",
+          "caption": "a gold wristwatch"
+        },
+        {
+          "class": "suspect_mask",
+          "caption": "an ornate Venetian masquerade eye mask"
+        },
+        {
+          "class": "footprint",
+          "caption": "a dusty boot print on concrete"
+        },
+        {
+          "class": "framed_picture",
+          "caption": "a framed black and white portrait photograph"
+        },
+        {
+          "class": "safe",
+          "caption": "a small hotel room safe with an open door and keypad"
+        }
+      ]
+    },
+    {
+      "seed": 19,
+      "size": [
+        672,
+        976
+      ],
+      "caption": "Realistic handheld wide shot of a cluttered study with antique furniture after a theft, a crime scene, harsh overhead fluorescent light.",
+      "objects": [
+        {
+          "class": "person",
+          "caption": "a tall man in a black hoodie looking over the shoulder, wearing a stainless steel chronograph wristwatch on the wrist"
+        },
+        {
+          "class": "wristwatch",
+          "caption": "a stainless steel chronograph wristwatch"
+        },
+        {
+          "class": "footprint",
+          "caption": "a muddy shoe footprint on a marble floor"
+        },
+        {
+          "class": "framed_picture",
+          "caption": "a framed map of old London"
+        }
+      ]
+    }
+  ],
+  "cctv": [
+    {
+      "seed": 6,
+      "size": [
+        816,
+        816
+      ],
+      "caption": "Realistic grainy CCTV security camera footage from a high ceiling corner, wide angle of a hallway of an old mansion, flash photography.",
+      "objects": [
+        {
+          "class": "person",
+          "caption": "a middle-aged man in a suit leaning on a wall"
+        },
+        {
+          "class": "stolen_cini",
+          "caption": "a decorative Kutahya cini plate with turquoise rumi patterns and a cobalt blue rim"
+        },
+        {
+          "class": "framed_picture",
+          "caption": "a small framed family photo"
+        },
+        {
+          "class": "vase",
+          "caption": "a matte black ceramic vase with dried flowers"
+        }
+      ]
+    },
+    {
+      "seed": 24,
+      "size": [
+        672,
+        976
+      ],
+      "caption": "Realistic low resolution surveillance camera frame, fisheye, high angle of an antique shop, warm desk lamp light.",
+      "objects": [
+        {
+          "class": "person",
+          "caption": "a man in a grey sweater leaning on a wall, holding an open black umbrella"
+        },
+        {
+          "class": "umbrella",
+          "caption": "an open black umbrella"
+        },
+        {
+          "class": "vase",
+          "caption": "a plain clear glass flower vase with roses"
+        },
+        {
+          "class": "safe",
+          "caption": "a grey office safe with a keypad and steel handle"
+        }
+      ]
+    },
+    {
+      "seed": 26,
+      "size": [
+        928,
+        720
+      ],
+      "caption": "Realistic night-vision security camera image, high angle of a cluttered study with antique furniture, bright conference room light.",
+      "objects": [
+        {
+          "class": "person",
+          "caption": "an older woman with short white hair leaning on a wall"
+        },
+        {
+          "class": "person",
+          "caption": "an elderly man with a grey beard walking"
+        },
+        {
+          "class": "vase",
+          "caption": "a plain beige stoneware vase"
+        },
+        {
+          "class": "stolen_cini",
+          "caption": "a decorative Kutahya cini plate with turquoise rumi patterns and a cobalt blue rim"
+        },
+        {
+          "class": "safe",
+          "caption": "a heavy steel safe with a round combination dial and handle"
+        }
+      ]
+    }
+  ],
+  "person": [
+    {
+      "seed": 9,
+      "size": [
+        720,
+        928
+      ],
+      "caption": "Realistic smartphone photo in a conference room, cold blue night light.",
+      "objects": [
+        {
+          "class": "person",
+          "caption": "a tall man in a black hoodie talking, holding an old grey flip phone, wearing a grey flat cap"
+        },
+        {
+          "class": "phone",
+          "caption": "an old grey flip phone"
+        },
+        {
+          "class": "hat",
+          "caption": "a grey flat cap"
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "size": [
+        672,
+        976
+      ],
+      "caption": "Realistic smartphone photo in a hallway of an old mansion, flash photography.",
+      "objects": [
+        {
+          "class": "person",
+          "caption": "a man in a grey sweater leaning on a wall, wearing a gold wristwatch on the wrist, holding a closed black umbrella with a curved wooden handle, holding an old grey flip phone"
+        },
+        {
+          "class": "wristwatch",
+          "caption": "a gold wristwatch"
+        },
+        {
+          "class": "umbrella",
+          "caption": "a closed black umbrella with a curved wooden handle"
+        },
+        {
+          "class": "phone",
+          "caption": "an old grey flip phone"
+        }
+      ]
+    },
+    {
+      "seed": 12,
+      "size": [
+        1072,
+        608
+      ],
+      "caption": "Realistic DSLR photo, 50mm lens in a dim Victorian detective office with bookshelves, overcast daylight.",
+      "objects": [
+        {
+          "class": "person",
+          "caption": "a man in a grey sweater talking, wearing a black cloth mask covering the nose and mouth, holding a closed navy umbrella"
+        },
+        {
+          "class": "suspect_mask",
+          "caption": "a black cloth mask covering the nose and mouth"
+        },
+        {
+          "class": "umbrella",
+          "caption": "a closed navy umbrella"
+        },
+        {
+          "class": "person",
+          "caption": "a museum security guard in uniform standing still, wearing thick black-framed glasses, wearing a navy baseball cap"
+        },
+        {
+          "class": "glasses",
+          "caption": "thick black-framed glasses"
+        },
+        {
+          "class": "hat",
+          "caption": "a navy baseball cap"
+        }
+      ]
+    }
+  ]
+}

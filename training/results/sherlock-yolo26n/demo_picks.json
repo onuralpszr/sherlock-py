@@ -1,0 +1,516 @@
+{
+ "twist": [
+  {
+   "name": "dgx1_0001035",
+   "split": "val",
+   "std_keys": 0,
+   "tiled_keys": 3,
+   "best_key_conf": 0.6654209494590759,
+   "held_out": true,
+   "n_shown": 17
+  },
+  {
+   "name": "dgx1_0000171",
+   "split": "val",
+   "std_keys": 0,
+   "tiled_keys": 1,
+   "best_key_conf": 0.655396580696106,
+   "held_out": true,
+   "n_shown": 20
+  },
+  {
+   "name": "dgx1_0000751",
+   "split": "val",
+   "std_keys": 0,
+   "tiled_keys": 1,
+   "best_key_conf": 0.4688350260257721,
+   "held_out": true,
+   "n_shown": 10
+  },
+  {
+   "name": "dgx1_0000364",
+   "split": "test",
+   "std_keys": 0,
+   "tiled_keys": 1,
+   "best_key_conf": 0.38779401779174805,
+   "held_out": true,
+   "n_shown": 2
+  },
+  {
+   "name": "dgx2_0100044",
+   "split": "train",
+   "std_keys": 0,
+   "tiled_keys": 1,
+   "best_key_conf": 0.8797320127487183,
+   "held_out": false,
+   "n_shown": 12
+  },
+  {
+   "name": "dgx1_0000252",
+   "split": "train",
+   "std_keys": 0,
+   "tiled_keys": 1,
+   "best_key_conf": 0.867292046546936,
+   "held_out": false,
+   "n_shown": 11
+  },
+  {
+   "name": "dgx2_0101185",
+   "split": "train",
+   "std_keys": 0,
+   "tiled_keys": 1,
+   "best_key_conf": 0.8453191518783569,
+   "held_out": false,
+   "n_shown": 22
+  },
+  {
+   "name": "dgx1_0000358",
+   "split": "train",
+   "std_keys": 0,
+   "tiled_keys": 1,
+   "best_key_conf": 0.8306822180747986,
+   "held_out": false,
+   "n_shown": 14
+  },
+  {
+   "name": "dgx1_0001418",
+   "split": "train",
+   "std_keys": 0,
+   "tiled_keys": 1,
+   "best_key_conf": 0.7913817167282104,
+   "held_out": false,
+   "n_shown": 19
+  },
+  {
+   "name": "dgx2_0100016",
+   "split": "train",
+   "std_keys": 0,
+   "tiled_keys": 1,
+   "best_key_conf": 0.7569079399108887,
+   "held_out": false,
+   "n_shown": 11
+  },
+  {
+   "name": "dgx1_0001269",
+   "split": "train",
+   "std_keys": 0,
+   "tiled_keys": 1,
+   "best_key_conf": 0.7442336082458496,
+   "held_out": false,
+   "n_shown": 6
+  },
+  {
+   "name": "dgx1_0001364",
+   "split": "train",
+   "std_keys": 0,
+   "tiled_keys": 3,
+   "best_key_conf": 0.7065622806549072,
+   "held_out": false,
+   "n_shown": 19
+  }
+ ],
+ "evidence": [
+  {
+   "name": "dgx2_0101338",
+   "split": "val",
+   "kind": "small",
+   "n_classes": 9,
+   "n": 11,
+   "mean_conf": 0.843,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0001275",
+   "split": "val",
+   "kind": "cctv",
+   "n_classes": 9,
+   "n": 15,
+   "mean_conf": 0.766,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0001158",
+   "split": "val",
+   "kind": "small",
+   "n_classes": 9,
+   "n": 13,
+   "mean_conf": 0.714,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0000389",
+   "split": "val",
+   "kind": "cctv",
+   "n_classes": 8,
+   "n": 12,
+   "mean_conf": 0.851,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0001454",
+   "split": "val",
+   "kind": "cctv",
+   "n_classes": 8,
+   "n": 13,
+   "mean_conf": 0.796,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0101010",
+   "split": "val",
+   "kind": "room",
+   "n_classes": 8,
+   "n": 13,
+   "mean_conf": 0.787,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0100629",
+   "split": "val",
+   "kind": "small",
+   "n_classes": 8,
+   "n": 16,
+   "mean_conf": 0.76,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0101510",
+   "split": "val",
+   "kind": "small",
+   "n_classes": 8,
+   "n": 10,
+   "mean_conf": 0.756,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0101025",
+   "split": "test",
+   "kind": "cctv",
+   "n_classes": 8,
+   "n": 14,
+   "mean_conf": 0.699,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0101309",
+   "split": "val",
+   "kind": "cctv",
+   "n_classes": 7,
+   "n": 8,
+   "mean_conf": 0.873,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0101245",
+   "split": "test",
+   "kind": "cctv",
+   "n_classes": 7,
+   "n": 10,
+   "mean_conf": 0.869,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0101488",
+   "split": "test",
+   "kind": "person",
+   "n_classes": 7,
+   "n": 17,
+   "mean_conf": 0.842,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0000132",
+   "split": "val",
+   "kind": "person",
+   "n_classes": 7,
+   "n": 10,
+   "mean_conf": 0.841,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0101156",
+   "split": "test",
+   "kind": "cctv",
+   "n_classes": 7,
+   "n": 12,
+   "mean_conf": 0.835,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0001392",
+   "split": "val",
+   "kind": "desk",
+   "n_classes": 7,
+   "n": 7,
+   "mean_conf": 0.822,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0000481",
+   "split": "val",
+   "kind": "cctv",
+   "n_classes": 7,
+   "n": 10,
+   "mean_conf": 0.819,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0000182",
+   "split": "val",
+   "kind": "person",
+   "n_classes": 7,
+   "n": 16,
+   "mean_conf": 0.816,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0100147",
+   "split": "test",
+   "kind": "person",
+   "n_classes": 7,
+   "n": 12,
+   "mean_conf": 0.809,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0100650",
+   "split": "test",
+   "kind": "desk",
+   "n_classes": 7,
+   "n": 8,
+   "mean_conf": 0.802,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0000233",
+   "split": "val",
+   "kind": "cctv",
+   "n_classes": 7,
+   "n": 14,
+   "mean_conf": 0.799,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0001039",
+   "split": "test",
+   "kind": "cctv",
+   "n_classes": 7,
+   "n": 9,
+   "mean_conf": 0.784,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0100533",
+   "split": "val",
+   "kind": "room",
+   "n_classes": 7,
+   "n": 15,
+   "mean_conf": 0.782,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0100544",
+   "split": "test",
+   "kind": "person",
+   "n_classes": 7,
+   "n": 21,
+   "mean_conf": 0.782,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0001453",
+   "split": "val",
+   "kind": "desk",
+   "n_classes": 7,
+   "n": 9,
+   "mean_conf": 0.777,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0101242",
+   "split": "test",
+   "kind": "desk",
+   "n_classes": 7,
+   "n": 9,
+   "mean_conf": 0.775,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0001427",
+   "split": "val",
+   "kind": "small",
+   "n_classes": 7,
+   "n": 8,
+   "mean_conf": 0.766,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0100024",
+   "split": "val",
+   "kind": "person",
+   "n_classes": 7,
+   "n": 16,
+   "mean_conf": 0.757,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0101341",
+   "split": "val",
+   "kind": "small",
+   "n_classes": 7,
+   "n": 10,
+   "mean_conf": 0.75,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0001463",
+   "split": "val",
+   "kind": "cctv",
+   "n_classes": 7,
+   "n": 14,
+   "mean_conf": 0.748,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0000384",
+   "split": "test",
+   "kind": "cctv",
+   "n_classes": 7,
+   "n": 11,
+   "mean_conf": 0.744,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0100845",
+   "split": "val",
+   "kind": "small",
+   "n_classes": 7,
+   "n": 14,
+   "mean_conf": 0.742,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0000222",
+   "split": "val",
+   "kind": "small",
+   "n_classes": 7,
+   "n": 8,
+   "mean_conf": 0.711,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0000576",
+   "split": "test",
+   "kind": "small",
+   "n_classes": 7,
+   "n": 36,
+   "mean_conf": 0.706,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0001102",
+   "split": "test",
+   "kind": "cctv",
+   "n_classes": 7,
+   "n": 46,
+   "mean_conf": 0.697,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0000111",
+   "split": "val",
+   "kind": "small",
+   "n_classes": 7,
+   "n": 18,
+   "mean_conf": 0.678,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0000168",
+   "split": "test",
+   "kind": "small",
+   "n_classes": 7,
+   "n": 44,
+   "mean_conf": 0.666,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0001443",
+   "split": "val",
+   "kind": "desk",
+   "n_classes": 6,
+   "n": 6,
+   "mean_conf": 0.936,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0001616",
+   "split": "test",
+   "kind": "room",
+   "n_classes": 6,
+   "n": 8,
+   "mean_conf": 0.873,
+   "landscape": true
+  },
+  {
+   "name": "dgx1_0001542",
+   "split": "test",
+   "kind": "person",
+   "n_classes": 6,
+   "n": 8,
+   "mean_conf": 0.863,
+   "landscape": true
+  },
+  {
+   "name": "dgx2_0101351",
+   "split": "test",
+   "kind": "desk",
+   "n_classes": 6,
+   "n": 6,
+   "mean_conf": 0.848,
+   "landscape": true
+  }
+ ],
+ "cctv": [
+  "dgx1_0000005",
+  "dgx1_0000010",
+  "dgx1_0000026",
+  "dgx1_0000027",
+  "dgx1_0000033",
+  "dgx1_0000038",
+  "dgx1_0000053",
+  "dgx1_0000058",
+  "dgx1_0000068",
+  "dgx1_0000101",
+  "dgx1_0000106",
+  "dgx1_0000118",
+  "dgx1_0000120",
+  "dgx1_0000135",
+  "dgx1_0000142",
+  "dgx1_0000147",
+  "dgx1_0000151",
+  "dgx1_0000157",
+  "dgx1_0000158",
+  "dgx1_0000163",
+  "dgx1_0000193",
+  "dgx1_0000196",
+  "dgx1_0000197",
+  "dgx1_0000211",
+  "dgx1_0000225",
+  "dgx1_0000229",
+  "dgx1_0000233",
+  "dgx1_0000236",
+  "dgx1_0000237",
+  "dgx1_0000253",
+  "dgx1_0000264",
+  "dgx1_0000282",
+  "dgx1_0000283",
+  "dgx1_0000285",
+  "dgx1_0000291",
+  "dgx1_0000297",
+  "dgx1_0000310",
+  "dgx1_0000312",
+  "dgx1_0000313",
+  "dgx1_0000324"
+ ]
+}
