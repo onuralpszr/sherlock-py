@@ -23,7 +23,8 @@ KIND_LABELS = [("closeup", "Close-ups"), ("desk", "Desks from above"), ("person"
 LINKS = {
     "docs": "https://docs.ultralytics.com/tasks?utm_source=linkedin&utm_medium=social&utm_campaign=employee-advocacy&utm_content=onuralp+sezer",
     "repo": "https://github.com/onuralpszr/sherlock-py",
-    "linkedin": "https://www.linkedin.com/in/onuralpszr",
+    "profile": "https://gravatar.com/onuralpsezer",
+    "github": "https://github.com/onuralpszr",
     "kit": "https://sherlock-py.onuralpsezer.com/detective.html",  # the phone game, for the audience
 }
 WHAT = {0: "a person", 1: "a hat", 2: "glasses", 3: "a mask", 4: "a watch", 5: "a phone", 6: "an umbrella", 7: "a magnifying glass",
