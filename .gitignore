@@ -14,3 +14,4 @@ yolo26*.pt
 dataset_gen/*.pt
 training/results/*/*.pt
 training/results/*/*.onnx
+*.cache

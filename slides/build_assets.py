@@ -1,6 +1,6 @@
 """Build the deck's data-driven content from the dataset and the training run.
 
-Usage (from the repo root, after dataset_gen/export.py, training/train.py and training/select_demo.py):
+Usage (from the repo root, after dataset_gen/export.py, yolo train and training/report.py):
   python slides/build_assets.py --dataset dataset --results training/results/sherlock-yolo26n --runs dataset_gen/runs/dgx1 dataset_gen/runs/dgx2
 Writes slides/js/data.js and slides/img/**, and copies the ONNX model to slides/models/.
 """

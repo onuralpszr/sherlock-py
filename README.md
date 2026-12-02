@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/Ultralytics-YOLO26-042AFF" alt="Ultralytics YOLO26">
   <img src="https://img.shields.io/badge/WebGPU-in%20the%20browser-62D6E3" alt="WebGPU">
   <img src="https://img.shields.io/badge/data-100%25%20synthetic-8a3b2e" alt="Synthetic data">
+  <img src="https://img.shields.io/badge/license-AGPL--3.0-green" alt="AGPL-3.0">
 </p>
 
 > *"It is a capital mistake to theorize before one has data."* 🔍
@@ -33,7 +34,7 @@ Talk at **GDG Kütahya, 5 December 2026**, by **Onuralp Sezer** (Senior Machine 
 ```
 dataset_gen/   🎨 ComfyUI generation, auto-labelling (SAM 3 + Qwen3-VL), export to YOLO format
 dataset/       📦 YOLO dataset: data.yaml, labels, report, sanity-check grids (images are not in git, see below)
-training/      🏋️ training, evaluation, demo-image selection; results/ holds metrics, plots and the ONNX model
+training/      🏋️ sherlock.yaml for yolo train, report.py for metrics and demo picks; results/ holds metrics, plots, ONNX
 slides/        🎬 the deck: python -m http.server, then open http://localhost:8000
 docs/          🖼️ README images
 ```
@@ -124,19 +125,27 @@ python dataset_gen/overlay.py runs/dgx1 --out runs/dgx1/overlay --review    # bo
 ⚠️ `dataset/images/` is not in git (it is large); the labels, report and sanity grids are. Regenerate the images with the
 seeds above, or ask for the dataset archive.
 
-### 3️⃣ Train, evaluate, export (`training/`)
+### 3️⃣ Train with the Ultralytics CLI (`training/`)
+
+Plain `yolo train`; the settings live in [`training/sherlock.yaml`](training/sherlock.yaml):
 
 ```bash
-cd training
-ULTRALYTICS_API_KEY=<your key> python train.py --data ../dataset/data.yaml --model yolo26n.pt --epochs 120 --name sherlock-yolo26n
-python select_demo.py --weights results/sherlock-yolo26n/sherlock-yolo26n.pt --dataset ../dataset
+export ULTRALYTICS_API_KEY=<your key>       # optional: stream metrics live to Ultralytics Platform
+yolo train cfg=training/sherlock.yaml model=yolo26n.pt name=sherlock-yolo26n
+python training/report.py sherlock-py/sherlock-yolo26n --dataset dataset
 ```
 
-With `ULTRALYTICS_API_KEY` set, metrics stream live to Ultralytics Platform (project `sherlock-py`). `train.py` evaluates
-on the val and test splits, copies the curves and confusion matrices to `training/results/<name>/`, writes
-`metrics.json`, and exports ONNX (static 640 input, class names and task in the ONNX metadata, which
-`@ultralytics/yolo` reads). `select_demo.py` picks the live-demo images with the trained model, including wide scenes
-where the tiny key is missed at 640 but found with tiling, using the same tiling as the browser.
+📈 With `ULTRALYTICS_API_KEY` set, metrics stream live to Ultralytics Platform (project `sherlock-py`).
+
+`report.py` is the only extra step. It saves what the CLI only prints, so the slides can draw it:
+
+* 🧾 val and test mAP50, mAP50-95, precision, recall and per-class AP, in `metrics.json`
+* 🖼️ the curves and confusion matrices, plus the ONNX export for the browser (class names live in its metadata, which
+  `@ultralytics/yolo` reads)
+* 🗝️ the live-demo picks: evidence photos, CCTV scenes, and wide scenes where the tiny key is missed at 640 but found
+  with tiling, using the same tiling as the browser
+
+Everything goes to `training/results/<name>/`.
 
 ### 4️⃣ Build the deck data
 
@@ -162,6 +171,10 @@ confusion matrices are in `training/results/<name>/`; the dataset report is `dat
 
 🗝️ **The plot twist:** at 640 px the whole-image pass misses the tiny key in wide 2 MP scenes. Cutting the image into
 overlapping 640 px tiles (in the browser, same model) finds it, and the deck zooms in with a magnifying lens.
+
+## 📜 License
+
+[AGPL-3.0](LICENSE), the same license as Ultralytics YOLO.
 
 ## 🙏 Credits
 

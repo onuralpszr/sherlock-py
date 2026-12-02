@@ -1,0 +1,18 @@
+# Training settings for the Sherlock.py detector, used with the Ultralytics CLI:
+#   yolo train cfg=training/sherlock.yaml model=yolo26n.pt name=sherlock-yolo26n
+# With ULTRALYTICS_API_KEY set, metrics stream live to Ultralytics Platform under `project`.
+task: detect
+data: dataset/data.yaml
+project: sherlock-py
+epochs: 120
+imgsz: 640
+batch: 32
+patience: 40
+exist_ok: true
+# small objects matter (tiny_key, wristwatch, fingerprint): keep mosaic, turn it off for the last epochs, no mixup
+cos_lr: true
+close_mosaic: 15
+degrees: 5.0
+hsv_v: 0.5
+scale: 0.6
+fliplr: 0.5
