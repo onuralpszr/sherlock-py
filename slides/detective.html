@@ -49,6 +49,12 @@
     <button id="go-cam" class="big">Open the camera</button>
     <button id="go-photos" class="big ghost">Search the evidence photos</button>
     <p id="intro-note" class="small warn"></p>
+    <div id="load" class="load" aria-live="polite">
+      <ol><li>GPU</li><li>Download</li><li>Warm up</li></ol>
+      <div class="load-row"><span id="load-step">Getting ready…</span><b id="load-pct">0%</b></div>
+      <div class="load-bar"><i id="load-bar"></i></div>
+      <p id="load-detail" class="small mono"></p>
+    </div>
     <a class="small link" href="index.html?deck">Back to the slides</a>
   </div>
 </section>

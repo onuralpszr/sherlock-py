@@ -5,6 +5,7 @@
    gets a fresh cache and the old one is deleted. */
 const BUILD = "__BUILD__";
 const CACHE = "sherlock-" + BUILD;
+const DEV = BUILD.startsWith("__");  // not stamped by the deploy: local testing, so fresh files first and the cache only offline
 const SHELL = ["./", "index.html", "detective.html", "manifest.webmanifest", "fonts/fonts.css",
   "css/deck.css", "css/slides.css", "css/mobile.css", "css/motion.css", "css/detective.css",
   "js/data.js", "js/deck.js", "js/mobile.js", "js/offline.js", "js/torch.js", "js/live.js", "js/detective.js", "vendor/yolo/dist/index.js"];
@@ -25,12 +26,13 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true });  // index.html?deck and detective.html?goal=3 are the same file
-    if (hit) return hit;
+    if (hit && !DEV) return hit;
     try {
       const res = await fetch(req);
       if (res.status === 200) cache.put(req, res.clone());
       return res;
     } catch (err) {
+      if (hit) return hit;
       if (req.mode === "navigate") return (await cache.match(new URL(req.url).pathname.endsWith("detective.html") ? "detective.html" : "index.html")) || Response.error();
       throw err;
     }

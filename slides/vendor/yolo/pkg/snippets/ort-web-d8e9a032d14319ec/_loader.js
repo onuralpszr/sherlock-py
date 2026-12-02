@@ -43,11 +43,12 @@ const DEFAULT_DIST = {
 	[FEATURES_WEBGPU]: {
 		baseUrl: DEFAULT_DIST_BASE,
 		scriptName: 'ort.webgpu.min.js',
-		binaryName: 'ort-wasm-simd-threaded.jsep.wasm',
+		// Sherlock.py: ort.webgpu.min.js 1.30.0 imports the asyncify build, not jsep, so preload (and vendor) that one
+		binaryName: 'ort-wasm-simd-threaded.asyncify.wasm',
 		integrities: {
 			main: '6BOUZhMpgaXRZBIj89pTWET0c7xcMe1yHACreuaBy2kUZwLd2tzCmv7MzwZccHYH',
-			wrapper: 'oE7XJ3WFQfuTdk0T1EGXViKSjtupvq5xVNx8ODzs7dq8qjGnN5P2tZBPr8XKceJ4',
-			binary: 'Ueht0ynFKexyaENvQBCXJQmjjdEzUgnesolNNQPAhnDeYvh1YA53nYHw1mrWvaM1'
+			wrapper: 'qViEcCGzsR/m8nlQwIsbYh7afN4thuraqFYDQY6huvmoLVoZq/eYawQ1wrv8nnhA',
+			binary: 'EPVDLTxuO663dkZO/pcKJF6vOyyfq/5z9FY1oksN0UWFX2ABH4wDDZQHeNoUleWR'
 		}
 	},
 	[FEATURES_ALL]: {

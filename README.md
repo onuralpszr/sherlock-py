@@ -64,6 +64,7 @@ python -m http.server
 | `M` / `C` | live slide: model (Sherlock, Pose, Both) / source (Webcam, Evidence, CCTV) |
 | `T` | plot twist slide: whole image vs tiled inference (`→` also reveals the tiled result) |
 | `L` | detective torch: the room goes dark and a spotlight follows the mouse (wheel changes its size) |
+| `W` | weather on or off (rain and lightning on the night slides), remembered; `?calm` starts with it off |
 
 URL options for the live slide: `?src=evidence` or `?src=cctv` starts without the webcam, `?model=both`,
 `?device=cpu` or `?device=webgpu` forces the backend, `?static` shows every slide fully built (for screenshots or PDF).
@@ -125,6 +126,15 @@ python dataset_gen/gen.py --out runs/preview --count 20 --plan-only     # see th
 The API graph is in `dataset_gen/workflows/moss_layout_api.json`; an example layout prompt and prompt samples per scene
 kind are next to it. Seeds make every image reproducible; give each machine its own seed range.
 
+🪄 **Another way, no GPU needed:** on [Ultralytics Platform](https://platform.ultralytics.com), upload a few real photos of
+your scene and use [Generate similar images](https://docs.ultralytics.com/platform/data/datasets#generate-similar-images)
+(right-click an image). It makes up to 16 variations per photo with Ultralytics Image 4B and adds the ones you keep to
+the dataset, unlabeled and ready for step 2.
+
+🤖 **And for the labels:** [Ultralytics VLM](https://www.ultralytics.com/vlm) finds objects from a text description with no
+training (open vocabulary). It is a second way to do the first labeling pass below: describe the 18 clues, let it draw
+the boxes, and review them in Smart Annotation on the Platform before training.
+
 ### 2️⃣ Auto-label (`label.py`, `vlm_verify.py`, `export.py`)
 
 * `label.py`: SAM 3 (`sam3.pt`, Ultralytics `SAM3SemanticPredictor`) is queried with short text prompts for all 18 classes
@@ -173,6 +183,16 @@ python training/report.py sherlock-py/sherlock-yolo26n --dataset dataset
   with tiling, using the same tiling as the browser
 
 Everything goes to `training/results/<name>/`.
+
+🧳 **Packing for other devices.** The browser uses ONNX, but the same weights export for native apps and edge boxes:
+
+| Where the detective goes | Format | Command |
+| --- | --- | --- |
+| 🔍 any browser tab (this repo) | ONNX + WebGPU | `yolo export model=best.pt format=onnx` |
+| 📱 iPhone, iPad, Mac | CoreML | `yolo export model=best.pt format=coreml` |
+| 🤖 Android phones | LiteRT | `yolo export model=best.pt format=litert` |
+| 📹 Intel CPU or NPU next to a CCTV | OpenVINO | `yolo export model=best.pt format=openvino` |
+| 🚓 NVIDIA Jetson or DGX | TensorRT | `yolo export model=best.pt format=engine` |
 
 ### 4️⃣ Build the deck data
 

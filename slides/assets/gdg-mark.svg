@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 17" width="64" height="34">
+  <title>Google Developer Groups</title>
+  <g fill="none" stroke-width="5.4" stroke-linecap="round">
+    <path d="M4 8.5L11 3.6" stroke="#EA4335"/>
+    <path d="M4 8.5L11 13.4" stroke="#4285F4"/>
+    <path d="M28 8.5L21 13.4" stroke="#F9AB00"/>
+    <path d="M28 8.5L21 3.6" stroke="#34A853"/>
+  </g>
+</svg>

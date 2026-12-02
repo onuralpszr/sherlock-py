@@ -104,10 +104,10 @@ em.hl { font-style: normal; background: linear-gradient(transparent 62%, rgba(21
 
 /* ============================================================ entrance animations (only on the active slide) */
 .a { opacity: 0; }
-.slide.active .a { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * 1s); }
-.slide.active .a.pop { animation-name: pop; }
-.slide.active .a.fade { animation-name: fade; }
-.slide.active .a.left { animation-name: fromleft; }
+.slide:is(.active, .leaving) .a { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * 1s); }
+.slide:is(.active, .leaving) .a.pop { animation-name: pop; }
+.slide:is(.active, .leaving) .a.fade { animation-name: fade; }
+.slide:is(.active, .leaving) .a.left { animation-name: fromleft; }
 @keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop { 0% { opacity: 0; transform: scale(.7); } 70% { opacity: 1; transform: scale(1.04); } 100% { opacity: 1; transform: none; } }
@@ -121,7 +121,7 @@ em.hl { font-style: normal; background: linear-gradient(transparent 62%, rgba(21
   transform: rotate(var(--r, -9deg)); opacity: 0; mix-blend-mode: multiply; pointer-events: none; }
 .night .stamp { mix-blend-mode: screen; color: #d9473f; border-color: #d9473f; }
 .stamp::after { content: ""; position: absolute; inset: -6px; background: var(--grain); opacity: .35; }
-.slide.active .stamp.go, .stamp.shown { animation: stampdrop .55s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--d, 0) * 1s); }
+.slide:is(.active, .leaving) .stamp.go, .stamp.shown { animation: stampdrop .55s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--d, 0) * 1s); }
 @keyframes stampdrop { 0% { opacity: 0; transform: rotate(var(--r, -9deg)) scale(2.6); filter: blur(4px); } 60% { opacity: .95; transform: rotate(var(--r, -9deg)) scale(.94); filter: none; } 100% { opacity: .9; transform: rotate(var(--r, -9deg)) scale(1); } }
 
 /* ============================================================ HUD bits */
@@ -131,7 +131,7 @@ em.hl { font-style: normal; background: linear-gradient(transparent 62%, rgba(21
 .hud::after { right: -10px; bottom: -10px; border-left: 0; border-top: 0; }
 .scanline { position: absolute; left: 0; right: 0; height: 120px; top: -120px; pointer-events: none; z-index: 4;
   background: linear-gradient(180deg, transparent, rgba(98, 214, 227, .12) 70%, rgba(98, 214, 227, .7) 98%, transparent); }
-.slide.active .scanline { animation: sweep 2.6s cubic-bezier(.45, 0, .55, 1) both; animation-delay: calc(var(--d, .4) * 1s); }
+.slide:is(.active, .leaving) .scanline { animation: sweep 2.6s cubic-bezier(.45, 0, .55, 1) both; animation-delay: calc(var(--d, .4) * 1s); }
 @keyframes sweep { from { top: -120px; } to { top: 100%; } }
 .readout { font: 18px var(--mono); color: var(--scan); letter-spacing: .06em; opacity: .85; }
 .led { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: middle; box-shadow: 0 0 10px currentColor; background: currentColor; }
@@ -145,7 +145,7 @@ em.hl { font-style: normal; background: linear-gradient(transparent 62%, rgba(21
 .code::before { content: attr(data-file); position: absolute; top: -15px; left: 26px; font: 16px var(--type); background: var(--brass); color: #1b140c; padding: 3px 12px 0; border-radius: 4px; letter-spacing: .1em; }
 .code .k { color: #e09f6b; } .code .f { color: #8fc7e8; } .code .s { color: #a9cf8c; } .code .c { color: #8a8476; font-style: italic; } .code .n { color: #d6a8e8; }
 .code .ln { display: block; }
-.slide.active .code.reveal .ln { animation: rise .45s ease both; animation-delay: calc(var(--d, 0) * 1s + var(--i) * .22s); }
+.slide:is(.active, .leaving) .code.reveal .ln { animation: rise .45s ease both; animation-delay: calc(var(--d, 0) * 1s + var(--i) * .22s); }
 
 /* ============================================================ generic components */
 .card { background: rgba(255, 250, 238, .55); border: 1px solid rgba(90, 70, 40, .3); border-radius: 10px; padding: 26px 30px; box-shadow: 0 6px 18px rgba(60, 40, 15, .12); }

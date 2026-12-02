@@ -4,7 +4,15 @@
 (() => {
   if (!("serviceWorker" in navigator)) return;
   const local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
-  if (location.protocol !== "https:" && !(local && /[?&]sw\b/.test(location.search))) return;
+  if (location.protocol !== "https:" && !(local && /[?&]sw\b/.test(location.search))) {
+    // a worker left over from a ?sw test would keep serving old files while you edit: remove it and its cache
+    const was = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.getRegistrations()
+      .then(rs => Promise.all(rs.map(r => r.unregister())))
+      .then(() => window.caches ? caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("sherlock-")).map(k => caches.delete(k)))) : 0)
+      .then(() => { if (was && !sessionStorage.getItem("sw-cleared")) { sessionStorage.setItem("sw-cleared", 1); location.reload(); } });
+    return;
+  }
   const deck = !!document.getElementById("stage");
   const badge = document.createElement("div");
   badge.id = "offline-badge";

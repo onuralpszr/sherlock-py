@@ -6,6 +6,47 @@
   document.querySelectorAll(".chapter .chno").forEach(el => {
     el.innerHTML = [...el.textContent].map((c, i) => `<span class="ch" style="--i:${i}">${c === " " ? "&nbsp;" : c}</span>`).join("");
   });
+  // rain on every night slide, a lightning layer, and footprints on the title slide
+  if (!html.classList.contains("static")) {
+    document.querySelectorAll(".slide.night").forEach(sl => {
+      sl.insertAdjacentHTML("afterbegin", '<div class="rain"></div>');
+      sl.insertAdjacentHTML("beforeend", '<div class="bolt"></div>');
+    });
+    const t = document.querySelector(".slide.title");
+    if (t) t.insertAdjacentHTML("afterbegin", '<div class="afoot">' +
+      Array.from({ length: 16 }, (_, i) => `<i style="--i:${i};left:${150 + i * 105}px"></i>`).join("") + "</div>");
+    // lightning now and then, never on the live demo or the plot twist (they need a clean picture)
+    const strike = () => {
+      const s = window.deck?.slides[window.deck.cur];
+      const b = s?.querySelector(":scope > .bolt");
+      if (b && !s.matches(".live, .twist") && !html.classList.contains("calm")) { b.classList.remove("go"); void b.offsetWidth; b.classList.add("go"); }
+      setTimeout(strike, 14000 + Math.random() * 16000);
+    };
+    setTimeout(strike, 6000);
+  }
+  // the moment a slide becomes active, keep the previous one visible under the iris and let the footprints walk
+  const progress = document.getElementById("progress");
+  const slides = [...document.querySelectorAll(".slide")];
+  let last = slides.findIndex(x => x.classList.contains("active"));
+  new MutationObserver(() => {
+    const cur = slides.findIndex(x => x.classList.contains("active"));
+    if (cur < 0 || cur === last) return;
+    const old = slides[last];
+    last = cur;
+    if (old) {
+      old.classList.add("leaving");
+      if (slides[cur].classList.contains("night")) old.classList.add("under");  // stays solid under the iris
+      clearTimeout(old.leaveT);
+      old.leaveT = setTimeout(() => old.classList.remove("leaving", "under"), 1100);
+    }
+    progress?.classList.remove("walk"); void progress.offsetWidth; progress?.classList.add("walk");
+  }).observe(document.getElementById("stage"), { subtree: true, attributes: true, attributeFilter: ["class"] });
+  // W: weather off and on (rain and lightning), remembered for next time; ?calm starts with it off
+  if (/[?&]calm\b/.test(location.search) || localStorage.getItem("sherlock-calm") === "1") html.classList.add("calm");
+  addEventListener("keydown", e => {
+    if (e.key.toLowerCase() !== "w" || e.metaKey || e.ctrlKey || e.target.closest?.("input")) return;
+    localStorage.setItem("sherlock-calm", html.classList.toggle("calm") ? "1" : "0");
+  });
   if (window.deckPhone) return;
 
   // torch
@@ -31,17 +72,4 @@
     stage.style.setProperty("--iy", ((e.clientY - b.top) / b.height * 100).toFixed(1) + "%");
   });
   addEventListener("keydown", () => { stage.style.setProperty("--ix", "50%"); stage.style.setProperty("--iy", "50%"); }, { capture: true });
-  const progress = document.getElementById("progress");
-  let last = window.deck?.cur ?? 0;
-  setInterval(() => {
-    const cur = window.deck?.cur ?? 0;
-    if (cur === last) return;
-    const old = window.deck.slides[last];
-    if (old && window.deck.slides[cur].classList.contains("night")) {
-      old.classList.add("leaving");
-      setTimeout(() => old.classList.remove("leaving"), 1000);
-    }
-    last = cur;
-    progress.classList.remove("walk"); void progress.offsetWidth; progress.classList.add("walk");
-  }, 50);
 })();

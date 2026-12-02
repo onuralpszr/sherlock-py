@@ -32,7 +32,7 @@ for (const k in DEFAULTS) if (Q.has(k)) {  // URL wins, handy for a QR code on t
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
 
 /* ------------------------------------------------------------------ model (WebGPU when there is a real GPU) */
-let device = "cpu", model = null, lastMs = 0;
+let device = "cpu", model = null, lastMs = 0, boxes = [], running = false;
 const say = t => { $("status").textContent = t || ""; };
 async function pickDevice() {
   const forced = Q.get("device");
@@ -44,17 +44,70 @@ async function pickDevice() {
     return soft ? "cpu" : "webgpu";
   } catch { return "cpu"; }
 }
+// loading, with honest progress: we fetch the runtime and the model ourselves (byte by byte), then hand the model bytes to
+// YOLO.load; the runtime files are then already in the browser cache. A first practice look compiles the GPU shaders.
+const ORT = new URL("../vendor/ort/", import.meta.url).href, YW = new URL("../vendor/yolo/pkg/ultralytics_inference_web_bg.wasm", import.meta.url).href;
+const RUNTIME = {
+  cpu: ["ort.wasm.min.js", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"],
+  webgpu: ["ort.webgpu.min.js", "ort-wasm-simd-threaded.asyncify.mjs", "ort-wasm-simd-threaded.asyncify.wasm"],
+};
+const loading = { step: 0, done: 0, total: 0, ready: false, failed: false };
+const mb = n => (n / 1048576).toFixed(1);
+function showLoad(step, text, detail) {
+  loading.step = step;
+  document.querySelectorAll("#load li").forEach((li, i) => li.className = i < step ? "done" : i === step ? "now" : "");
+  const pct = loading.ready ? 100 : Math.round(step === 1 && loading.total ? 10 + 75 * loading.done / loading.total : [3, 10, 88, 100][step]);
+  $("load-bar").style.width = pct + "%";
+  $("load-pct").textContent = pct + "%";
+  if (text) $("load-step").textContent = text;
+  if (detail !== undefined) $("load-detail").textContent = detail;
+  $("load").classList.toggle("ok", loading.ready);
+  if (running && !loading.ready && !loading.failed) say(`🔍 ${step < 2 ? "Loading the detective" : "Warming up"}… ${pct}%`);
+}
+async function fetchAll(urls, onBytes) {
+  const res = await Promise.all(urls.map(u => fetch(u).then(r => { if (!r.ok) throw new Error(`${u.split("/").pop()}: HTTP ${r.status}`); return r; })));
+  loading.total = res.reduce((n, r) => n + (+r.headers.get("content-length") || 0), 0);
+  return Promise.all(res.map(async r => {
+    if (!r.body) { const b = new Uint8Array(await r.arrayBuffer()); onBytes(b.length); return b; }
+    const rd = r.body.getReader(), parts = []; let n = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onBytes(value.length); }
+    const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  }));
+}
 const modelReady = (async () => {
+  showLoad(0, "Looking for a GPU on this device…", "");
   device = await pickDevice();
-  try { model = await YOLO.load(MODEL_URL, { device }); }
+  const files = [MODEL_URL, YW, ...RUNTIME[device].map(f => ORT + f)];
+  showLoad(1, device === "webgpu" ? "GPU found. Packing the magnifier…" : "No GPU here, the CPU will do. Packing the magnifier…", "");
+  const [bytes] = await fetchAll(files, n => {
+    loading.done += n;
+    showLoad(1, undefined, `${mb(loading.done)} of ${mb(loading.total)} MB · first visit only`);
+  });
+  showLoad(2, device === "webgpu" ? "Warming up the GPU (compiling shaders)…" : "Warming up the detective…", "");
+  try { model = await YOLO.load(bytes, { device, ortBaseUrl: ORT }); }
   catch (e) {
     if (device !== "webgpu") throw e;
-    device = "cpu"; model = await YOLO.load(MODEL_URL, { device });  // some phone GPUs refuse a shader, CPU still works
+    device = "cpu";  // some phone GPUs refuse a shader, CPU still works
+    showLoad(2, "The GPU said no, switching to the CPU…", "");
+    model = await YOLO.load(bytes, { device, ortBaseUrl: ORT });
   }
+  try {  // one practice look so the first real one is quick
+    const c = document.createElement("canvas"); c.width = c.height = 320; c.getContext("2d").fillRect(0, 0, 320, 320);
+    const t0 = performance.now(); await model.predict(c, { conf: 0.9 }); lastMs = performance.now() - t0;
+  } catch { /* the real loop will report problems */ }
+  loading.ready = true;
+  showLoad(3, "The detective is ready.", `${device === "webgpu" ? "WebGPU" : "CPU (wasm)"} · ${CLASSES.length} clues known · everything stays on this device`);
+  if (running) say("");
   showDevice();
   return model;
 })();
-modelReady.catch(e => { console.error(e); say("The detective could not load the model. " + (location.protocol === "file:" ? "Open this page over http." : "The first visit needs internet.")); });
+modelReady.catch(e => {
+  console.error(e); loading.failed = true;
+  const why = location.protocol === "file:" ? "Open this page over http." : navigator.onLine ? (e.message || String(e)) : "You are offline and this device has not saved the kit yet.";
+  $("load").classList.add("bad"); $("load-step").textContent = "The detective could not load the model."; $("load-detail").textContent = why;
+  say("The detective could not load the model. " + why);
+});
 const showDevice = () => { $("device").textContent = `model ${MODEL_URL.split("/").pop()} · ${device === "webgpu" ? "WebGPU" : "CPU (wasm)"}${lastMs ? ` · ${lastMs.toFixed(0)} ms per look` : ""}`; };
 
 /* ------------------------------------------------------------------ sources: camera or the evidence photos */
@@ -86,7 +139,6 @@ const frame = () => src === "cam" ? video : photo;
 const frameSize = () => src === "cam" ? [video.videoWidth, video.videoHeight] : photo ? [photo.width, photo.height] : [0, 0];
 
 /* ------------------------------------------------------------------ detection loop */
-let boxes = [], running = false;
 const grab = document.createElement("canvas"), gctx = grab.getContext("2d");
 async function detectLoop() {
   await modelReady.catch(() => null);
@@ -239,12 +291,16 @@ $("brand").addEventListener("click", () => {
 /* ------------------------------------------------------------------ drawing */
 // soft drifting fog for the dark part of the screen: random dots blown up with smoothing look like clouds
 const fog = (() => {
-  const c = document.createElement("canvas"); c.width = c.height = 96;
-  const g = c.getContext("2d"), img = g.createImageData(96, 96);
+  // random dots on a small tile, blurred on a 3 x 3 copy of itself and cut from the middle, so the edges join up
+  const n = 96, c = document.createElement("canvas"); c.width = c.height = n;
+  const g = c.getContext("2d"), img = g.createImageData(n, n);
   for (let i = 0; i < img.data.length; i += 4) { img.data[i] = 120; img.data[i + 1] = 132; img.data[i + 2] = 150; img.data[i + 3] = Math.random() * 120; }
   g.putImageData(img, 0, 0);
-  const big = document.createElement("canvas"); big.width = big.height = 768;
-  const bg = big.getContext("2d"); bg.imageSmoothingQuality = "high"; bg.filter = "blur(18px)"; bg.drawImage(c, -40, -40, 848, 848);
+  const T = 768, wide = document.createElement("canvas"); wide.width = wide.height = T * 3;
+  const wg = wide.getContext("2d"); wg.imageSmoothingQuality = "high"; wg.filter = "blur(18px)";
+  for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) wg.drawImage(c, x * T, y * T, T, T);
+  const big = document.createElement("canvas"); big.width = big.height = T;
+  big.getContext("2d").drawImage(wide, T, T, T, T, 0, 0, T, T);
   return big;
 })();
 function drawFog(now, alpha) {
@@ -257,6 +313,39 @@ function drawFog(now, alpha) {
   ctx.restore();
 }
 const ripples = [];
+// London weather: rain over the dark, and lightning that lights the whole room for a moment (a free look around)
+const drops = Array.from({ length: 110 }, () => ({ x: Math.random(), y: Math.random(), v: 0.9 + Math.random() * 0.8, l: 0.5 + Math.random() }));
+let nextBolt = performance.now() + 9000, boltAt = -1e9, lastRain = 0;
+function boltLevel(now) {
+  const t = (now - boltAt) / 1000;
+  if (t < 0 || t > 1.2) return 0;
+  return Math.max(t < 0.06 ? t / 0.06 : 0, t > 0.18 && t < 0.3 ? 0.85 : 0, Math.max(0, 1 - t / 1.2) * (t >= 0.06 ? 0.4 : 0));
+}
+function thunder() {
+  if (S.buzz) navigator.vibrate?.([30, 60, 90]);
+  if (!S.sound) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const n = audio.sampleRate * 2.2, buf = audio.createBuffer(1, n, audio.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0, last = 0; i < n; i++) { last = (last + 0.04 * (Math.random() * 2 - 1)) / 1.04; d[i] = last * 3.5 * Math.pow(1 - i / n, 1.6); }
+    const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+    f.type = "lowpass"; f.frequency.value = 240; g.gain.value = 0.9;
+    s.buffer = buf; s.connect(f).connect(g).connect(audio.destination); s.start(audio.currentTime + 0.55);
+  } catch { }
+}
+function drawRain(now, alpha) {
+  const dt = Math.min(50, now - lastRain) / 1000; lastRain = now;
+  if (alpha <= 0.02) return;
+  ctx.save(); ctx.strokeStyle = `rgba(175,195,220,${alpha})`; ctx.lineWidth = 1.2 * dpr; ctx.beginPath();
+  for (const d of drops) {
+    d.y += d.v * dt * 1.1; d.x -= d.v * dt * 0.12;
+    if (d.y > 1.05) { d.y = -0.05; d.x = Math.random() * 1.1; }
+    if (d.x < -0.05) d.x += 1.1;
+    const x = d.x * W, y = d.y * H, len = d.l * 22 * dpr;
+    ctx.moveTo(x, y); ctx.lineTo(x - len * 0.12, y + len);
+  }
+  ctx.stroke(); ctx.restore();
+}
 // frame -> screen: the scene fills the screen. A photo that is wider (or taller) than the screen pans with the lens,
 // so moving the glass to the edge shows that side of the photo (a portrait phone still sees the whole landscape photo).
 function mapping() {
@@ -340,11 +429,18 @@ function draw(now) {
 
   // the night: darkest in the corners, creeping toward the lens until the next clue is found
   const creep = Math.min(1, (now - lastFind) / (S.dusk * 1000)), far = Math.hypot(W, H);
-  const outer = S.gloom * (0.4 + 0.6 * creep), reach = far - (far - R * 1.35) * creep;
+  if (now > nextBolt) {
+    if (creep > 0.35 && !document.hidden) { boltAt = now; thunder(); }
+    nextBolt = now + 11000 + Math.random() * 14000;
+  }
+  const flash = boltLevel(now);
+  const outer = S.gloom * (0.4 + 0.6 * creep) * (1 - 0.85 * flash), reach = far - (far - R * 1.35) * creep;
   const g = ctx.createRadialGradient(lens.x, lens.y, R, lens.x, lens.y, Math.max(R * 1.36, reach));
   g.addColorStop(0, `rgba(4,5,7,${outer * 0.25})`); g.addColorStop(1, `rgba(4,5,7,${outer})`);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   drawFog(now, outer * 0.55);
+  drawRain(now, 0.04 + outer * 0.26);
+  if (flash) { ctx.fillStyle = `rgba(215,228,255,${0.28 * flash})`; ctx.fillRect(0, 0, W, H); }
   const since = now - lastFind;
   if (since < 700 && found.size) { ctx.fillStyle = `rgba(255,236,190,${0.22 * (1 - since / 700)})`; ctx.fillRect(0, 0, W, H); }
 
@@ -443,6 +539,7 @@ async function start(kind) {
   newCase();
   if (!model) say(`Loading the detective (about 10 MB, once)…`);
   if (!running) { running = true; detectLoop(); }
+  if (!loading.ready && !loading.failed) showLoad(loading.step);
   toast(kind === "cam" ? "Move the glass over things. Double-tap for a hint." : "Drag the glass over the photo. Double-tap for a hint.", 3600);
 }
 $("go-cam").onclick = () => start("cam");

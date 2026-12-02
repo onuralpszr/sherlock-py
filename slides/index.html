@@ -34,7 +34,7 @@
     <div><b>Onuralp Sezer</b><span>Senior Machine Learning Engineer</span></div>
     <img class="ul" src="assets/ultralytics-logo-white.svg" alt="Ultralytics">
   </div>
-  <div class="gdg a fade" style="--d:2.2"><span class="led b"></span><span class="led r"></span><span class="led y"></span><span class="led g"></span>GDG Kütahya</div>
+  <div class="gdg a fade" style="--d:2.2"><img class="gdgmark" src="assets/gdg-mark.svg" alt="Google Developer Groups">GDG Kütahya</div>
   <div class="stamp go" style="--d:2.6;--r:-10deg;right:170px;bottom:210px">Case Opened</div>
   <aside class="notes">Good evening Kütahya! Tonight we solve a crime. Live, on stage, with Python and a webcam. I'm Onuralp, I work on Ultralytics YOLO. (0:00-0:45)</aside>
 </section>
@@ -194,7 +194,7 @@
   <p class="kicker a fade" style="--d:.1">From nothing to a detective</p>
   <h2 class="a" style="--d:.2">The evidence pipeline</h2>
   <div class="pipeline">
-    <svg class="wires" viewBox="0 0 1680 300" preserveAspectRatio="none"><path pathLength="1" d="M300 150H460"/><path pathLength="1" d="M720 150H880"/><path pathLength="1" d="M1140 150H1300"/><circle class="pulse" r="9"/></svg>
+    <svg class="wires" viewBox="0 0 1640 300"><path pathLength="1" d="M336 150H428M415 138l13 12-13 12"/><path pathLength="1" d="M773 150H865M852 138l13 12-13 12"/><path pathLength="1" d="M1210 150H1302M1289 138l13 12-13 12"/><circle class="pulse" r="9"/></svg>
     <div class="node frag" data-n="1"><div class="ic"><svg viewBox="0 0 48 48"><path d="M24 6C13 6 6 14 6 23c0 8 6 12 11 12 3 0 4 2 4 4 0 3 2 4 4 4 10 0 17-8 17-18S35 6 24 6z"/><circle cx="16" cy="20" r="3"/><circle cx="24" cy="14" r="3"/><circle cx="33" cy="19" r="3"/></svg></div><h3>ComfyUI</h3><p data-k="gen">synthetic scenes</p></div>
     <div class="node frag" data-n="2"><div class="ic"><svg viewBox="0 0 48 48"><circle cx="20" cy="20" r="12"/><path d="M29 29l12 12"/><path d="M14 20h12M20 14v12" opacity=".6"/></svg></div><h3>Auto-label</h3><p data-k="lab">SAM 3 + Qwen3-VL</p></div>
     <div class="node frag" data-n="3"><div class="ic"><svg viewBox="0 0 48 48"><path d="M6 38l10-12 8 6 9-14 9 8"/><path d="M6 42h36"/></svg></div><h3>Train</h3><p data-k="train">YOLO26n</p></div>
@@ -215,10 +215,12 @@
       <div class="grow">
         <div class="layout-wrap a pop hud" style="--d:.7" id="layout-wrap"><img id="layout-img" alt="generated scene"><svg id="layout-svg"></svg><div class="scanline" style="--d:1"></div></div>
         <p class="legend a fade" style="--d:1.4"><span class="sw plan"></span>planned box (a hint) <span class="sw lab"></span>final label (auto-annotated)</p>
+        <div class="altway tall frag"><span class="or">Second way, no GPU</span><b>Generate similar images</b>
+          <span>on Ultralytics Platform: one real photo in, up to 16 look-alike scenes out (Ultralytics Image 4B), ready to label</span></div>
       </div>
     </div>
   </div>
-  <aside class="notes">ComfyUI with the MOSS-Image model takes a layout prompt: a caption for the scene plus a caption and a box per object. The model treats boxes as hints, it moves things and adds extra objects, so the plan is never used as the label. Labels come from the next step. Dashed: the plan. Solid cyan: the final labels. (11:00-12:00)</aside>
+  <aside class="notes">Press → for a second way. ComfyUI with the MOSS-Image model takes a layout prompt: a caption for the scene plus a caption and a box per object. The model treats boxes as hints, it moves things and adds extra objects, so the plan is never used as the label. Labels come from the next step. Dashed: the plan. Solid cyan: the final labels. No GPU at home? On Ultralytics Platform, right-click a real photo and Generate similar images makes up to 16 variations to label. (11:00-12:00)</aside>
 </section>
 
 <!-- ================================================================== 13. SCENE MIX -->
@@ -262,8 +264,10 @@
     </div>
     <div class="verdicts frag" id="verdicts"></div>
     <p class="labstats frag" id="labstats"></p>
+    <div class="altway frag"><span class="or">Second way</span><b>Ultralytics VLM</b>
+      <span class="one">type the clue names, it draws the boxes, no training. Review in Smart Annotation.</span></div>
   </div>
-  <aside class="notes">SAM 3 finds objects from short text prompts. Confident boxes are kept. Borderline ones get a second opinion: we crop the box with context, draw it in red, and ask Qwen3-VL a yes or no question. Çini versus plain vase is decided by colour first, and the VLM breaks ties. Then I checked sample grids by eye before training. (13:15-14:00)</aside>
+  <aside class="notes">SAM 3 finds objects from short text prompts. Confident boxes are kept. Borderline ones get a second opinion: we crop the box with context, draw it in red, and ask Qwen3-VL a yes or no question. Çini versus plain vase is decided by colour first, and the VLM breaks ties. Then I checked sample grids by eye before training. Second way: Ultralytics VLM finds objects from a text description with no training, so it can do the first labeling pass, and you review the boxes in Smart Annotation on the Platform. (13:15-14:00)</aside>
 </section>
 
 <!-- ================================================================== 16. DATASET REPORT -->
@@ -398,6 +402,26 @@
   <aside class="notes">One export call to ONNX. In the browser, the @ultralytics/yolo package loads it with ONNX Runtime Web and runs it on WebGPU, falling back to CPU if there is no GPU. Privacy is a feature: frames never leave the machine. (23:15-25:00)</aside>
 </section>
 
+<!-- ================================================================== 23b. TRAVEL KIT -->
+<section class="slide dossier ch5" data-title="The Detective's Travel Kit" data-min="24.25">
+  <div class="folder">
+    <div class="tab">THE TRAVEL KIT</div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#10</b></span><span>ONE MODEL · EVERY POCKET</span></div>
+    <h2 class="a" style="--d:.2;margin-top:20px">One detective, a coat for every city</h2>
+    <p class="lead a fade" style="--d:.4">The field kit on your phone was the browser build. The same <code>sherlock.pt</code> packs for any device with one command:</p>
+    <div class="travel">
+      <div class="trip web a" style="--d:.6"><i>🔍</i><b>ONNX + WebGPU</b><span>any browser tab, tonight's field kit</span><code>format=onnx</code></div>
+      <div class="trip a" style="--d:.75"><i>📱</i><b>CoreML</b><span>iPhone, iPad and Mac, on the Neural Engine</span><code>format=coreml</code></div>
+      <div class="trip a" style="--d:.9"><i>🤖</i><b>LiteRT</b><span>Android phones, the pocket detective</span><code>format=litert</code></div>
+      <div class="trip a" style="--d:1.05"><i>📹</i><b>OpenVINO</b><span>Intel CPUs and NPUs, the museum CCTV box</span><code>format=openvino</code></div>
+      <div class="trip a" style="--d:1.2"><i>🚓</i><b>TensorRT</b><span>NVIDIA Jetson and DGX, the patrol car</span><code>format=engine</code></div>
+    </div>
+    <div class="code a" data-file="terminal" style="--d:1.5;font-size:26px;margin-top:30px"><span class="ln"><span class="k">yolo</span> export model=sherlock.pt format=<span class="s">coreml</span>   <span class="c"># or litert, openvino, engine, onnx</span></span></div>
+    <p class="frag privacy">Same 2.5 million parameters everywhere. <em class="hl">The evidence stays on the device that saw it.</em></p>
+  </div>
+  <aside class="notes">The field kit you played was ONNX in the browser. For a native app the same weights export to CoreML on iPhone, LiteRT on Android, OpenVINO on an Intel box next to the CCTV, TensorRT on a Jetson in a patrol car. One command each, and the frames never leave the device. (24:15-25:00)</aside>
+</section>
+
 <!-- ================================================================== 24. REAL WORLD -->
 <section class="slide night" data-title="Real-World Cases" data-min="25">
   <div class="fog"><i></i><i></i><i></i></div>
@@ -409,7 +433,7 @@
     <div class="case a" style="--d:.7"><b class="led y"></b><h3>Look closer: tiling</h3><p>Drones, satellite images, PCB inspection, crowd counting</p></div>
     <div class="case a" style="--d:.85"><b class="led g"></b><h3>Two expert opinions</h3><p>Auto-labeling with a VLM as reviewer cuts labeling time from weeks to hours</p></div>
     <div class="case a" style="--d:1"><b class="led u"></b><h3>Edge &amp; browser</h3><p>Privacy-first apps, kiosks, classrooms, no GPU server bill</p></div>
-    <div class="case a" style="--d:1.15"><b class="led" style="color:var(--brass)"></b><h3>Same API everywhere</h3><p>ONNX, TensorRT, CoreML, TFLite: one <code>export()</code> per device</p></div>
+    <div class="case a" style="--d:1.15"><b class="led" style="color:var(--brass)"></b><h3>Same API everywhere</h3><p>ONNX, TensorRT, CoreML, LiteRT, OpenVINO: one <code>export()</code> per device</p></div>
   </div>
   <aside class="notes">Each trick from tonight maps to a real job. Synthetic data for rare defects. Hard negatives for anything with alarms. Tiling for drones and satellites. VLM review for labeling at scale. Browser inference for privacy. (25:00-27:00)</aside>
 </section>
@@ -418,7 +442,7 @@
 <section class="slide dossier ch4" data-title="Case Closed" data-min="27">
   <div class="folder">
     <div class="tab">FINAL REPORT</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#10</b></span><span>SOLVED</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#11</b></span><span>SOLVED</span></div>
     <p class="kicker a" style="--d:.2;margin-top:30px">Summary of findings</p>
     <h2 class="a" style="--d:.3">How the case was solved</h2>
     <ol class="findings">
@@ -444,7 +468,7 @@
     <a class="qr a pop" style="--d:.9" id="qr-linkedin" target="_blank" rel="noopener"><div class="code-qr"></div><h3>LinkedIn</h3><p>@onuralpszr</p></a>
     <a class="qr a pop" style="--d:1.1" id="qr-kit2" target="_blank" rel="noopener"><div class="code-qr"></div><h3>Field kit</h3><p>play detective</p></a>
   </div>
-  <div class="byline small-by a fade" style="--d:1.2"><img class="ul" src="assets/ultralytics-logo-white.svg" alt="Ultralytics"><span class="gdg"><span class="led b"></span><span class="led r"></span><span class="led y"></span><span class="led g"></span>GDG Kütahya · 5 December 2026</span></div>
+  <div class="byline small-by a fade" style="--d:1.2"><img class="ul" src="assets/ultralytics-logo-white.svg" alt="Ultralytics"><span class="gdg"><img class="gdgmark" src="assets/gdg-mark.svg" alt="Google Developer Groups">GDG Kütahya · 5 December 2026</span></div>
   <aside class="notes">Thank you! Scan the codes: Ultralytics docs, this talk's repo with the dataset, model and slides, my LinkedIn, and the field kit game. Questions! (28:00-30:00)</aside>
 </section>
 
@@ -453,7 +477,7 @@
 <div id="pace"></div>
 <div id="clock"></div>
 <div id="overview"></div>
-<div id="hint">→ / space next · ← back · F fullscreen · O overview · N notes · K clock · L torch</div>
+<div id="hint">→ / space next · ← back · F fullscreen · O overview · N notes · K clock · L torch · W weather</div>
 
 <script src="js/data.js"></script>
 <script src="js/deck.js"></script>
