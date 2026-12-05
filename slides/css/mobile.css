@@ -51,3 +51,11 @@ html.phone.portrait #mpanel { display: block; position: fixed; z-index: 55; left
 
 /* very small landscape screens: keep the bar compact */
 @media (max-height: 380px) { #mnav button, #mnav a { width: 40px; height: 40px; } }
+
+/* iPhone Safari: every slide kept its fog, rain and glow layers in GPU memory even while hidden, which is enough for
+   Safari to kill the page ("A problem repeatedly occurred"). On a phone only the slide on screen (and the one leaving)
+   is rendered, and the fog skips its blur. */
+html.phone .slide:not(.active):not(.leaving) { display: none; }
+@starting-style { html.phone .slide.active { opacity: 0; } }
+html.phone .fog i, html.phone .slide.night > .rain { will-change: auto; filter: none; }
+html.phone .slide.night > .rain { display: none; }
