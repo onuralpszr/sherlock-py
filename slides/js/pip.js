@@ -42,6 +42,7 @@ window.Pip = (() => {
       <circle class="pip-brim" cx="60" cy="25" r="2.6"/>
     </g>
   </g>
+  <g class="pip-ball"><circle cx="60" cy="73" r="7.5" fill="#62d6e3"/><path d="M53.5 71q6.5 5 13 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/></g>
   <text class="pip-z" x="86" y="34">z</text><text class="pip-z pip-z2" x="94" y="22">z</text>
   <text class="pip-bang" x="86" y="30">!</text>
 </svg>`;
@@ -65,7 +66,7 @@ window.Pip = (() => {
     "One CLI, Every Task": "yolo predict model=nose.pt",
     "Elementary: Three Lines": "Three lines? Even I can count to three.",
     "Why a Custom Dataset": "Nobody photographs a stolen çini. So we forge the evidence.",
-    "The Pipeline": "Ball! Can I chase the ball?",
+    "The Pipeline": "Ball! Throw me the ball! (click me)",
     "The Second Way: Ultralytics Platform": "Two roads, same bone.",
     "ComfyUI Layout Prompts": "Tell it where the clue goes, it fetches.",
     "Scene Mix": "Museum, street, study… I've sniffed them all.",
@@ -100,7 +101,7 @@ window.Pip = (() => {
     clearTimeout(bubbleT); bubbleT = setTimeout(() => pip.classList.remove("talk"), ms);
   }
   function mood(m, ms) {
-    pip.classList.remove("shock", "happy", "sniff", "flip");
+    pip.classList.remove("shock", "happy", "sniff", "flip", "catch");
     void pip.offsetWidth;
     if (m) pip.classList.add(m);
     clearTimeout(moodT); if (ms) moodT = setTimeout(() => pip.classList.remove(m), ms);
@@ -131,10 +132,37 @@ window.Pip = (() => {
   setInterval(place, 200); place();
   addEventListener("resize", () => { shown = -1; place(); });
 
-  // click Pip for a line, click five times quickly for a trick
+  // on the pipeline slide a click throws Pip a ball from the middle of the pipeline and he jumps to catch it
+  let flying = false, catches = 0;
+  const CATCH = ["Got it!", "Again! Again!", "Caught! Like a detection at conf 0.99.", "Fetch is just tracking with legs.", "Okay okay, back to the pipeline."];
+  function throwBall() {
+    if (flying) return;
+    flying = true;
+    pip.classList.remove("holding", "talk");
+    const ball = document.createElement("div");
+    ball.className = "pip-thrown";
+    document.body.appendChild(ball);
+    const r = pip.getBoundingClientRect();
+    const x0 = innerWidth * .5, y0 = innerHeight * .42, tx = r.left + r.width * .5, ty = r.top + r.height * .45 - r.height * .3;
+    const peak = Math.min(y0, ty) - innerHeight * .22, steps = 16, frames = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps, x = x0 + (tx - x0) * t, y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * peak + t * t * ty;  // a lob
+      frames.push({ transform: `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${t * 720}deg)` });
+    }
+    ball.animate(frames, { duration: 950, easing: "cubic-bezier(.3, .1, .6, 1)", fill: "forwards" });
+    setTimeout(() => mood("catch", 700), 560);  // jump to meet it
+    setTimeout(() => {
+      ball.remove(); flying = false;
+      pip.classList.add("holding"); clearTimeout(pip.holdT); pip.holdT = setTimeout(() => pip.classList.remove("holding"), 2600);
+      speak(CATCH[Math.min(catches++, CATCH.length - 1)], 2400);
+    }, 950);
+  }
+
+  // click Pip for a line, click five times quickly for a trick (on the pipeline slide: fetch)
   let taps = [];
   pip.addEventListener("click", e => {
     e.stopPropagation();
+    if (slides[window.deck.cur]?.dataset.title === "The Pipeline") { throwBall(); return; }
     const now = performance.now();
     taps = taps.filter(t => now - t < 2000).concat(now);
     if (taps.length >= 5) { taps = []; mood("flip", 1100); speak("Woof! That trick means: star the repo.", 3600); return; }

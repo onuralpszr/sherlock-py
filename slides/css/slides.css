@@ -354,3 +354,14 @@
 .solutions { margin-top: 22px; font: 22px/1.9 var(--serif); color: var(--paper); }
 .solutions b { color: var(--brass-hi); margin-right: 6px; }
 .solutions span { display: inline-block; font: 17px var(--mono); color: var(--scan); border: 1px solid rgba(98, 214, 227, .45); border-radius: 99px; padding: 0 12px; margin: 0 6px 4px 0; line-height: 1.7; }
+
+/* YOLO Holmes: the deduction caption under the live picture */
+.deduce { position: absolute; left: 22px; bottom: 54px; max-width: 900px; padding: 12px 20px 14px; border-radius: 8px; pointer-events: none;
+  background: rgba(20, 16, 11, .82); border-left: 4px solid var(--brass); box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  opacity: 0; transform: translateY(10px); transition: opacity .4s, transform .4s; }
+.deduce.on { opacity: 1; transform: none; }
+.deduce.hide { display: none; }
+.deduce b { display: block; font: 15px var(--type); letter-spacing: .2em; text-transform: uppercase; color: var(--brass-hi); margin-bottom: 4px; }
+.deduce span { font: italic 27px/1.3 var(--serif); color: var(--paper); }
+.deduce span::after { content: "▍"; font-style: normal; color: var(--brass); animation: blinkc 1s steps(2) infinite; }
+@keyframes blinkc { 50% { opacity: 0; } }

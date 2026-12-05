@@ -196,6 +196,12 @@ const failMsg = e => `${e.message || e}<small>${location.protocol === "file:" ? 
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       ctx.drawImage(inp, 0, 0, w, h);
       let n = 0, ms = 0;
+      const seen = [], kps = [];
+      rs.forEach((r, j) => {
+        if (want[j] === "pose") { kps.push(...r.keypoints); seen.push(...r.boxes.map(b => ({ ...b, name: "person" }))); }
+        else seen.push(...r.boxes.filter(b => enabled.has(b.cls) && !(mode === "both" && b.name === "person")));
+      });
+      deduceFrame(seen, kps);
       rs.forEach((r, j) => {
         ms += r.speed.inference;
         if (want[j] === "pose") { drawPose(ctx, r.keypoints); drawBoxes(ctx, r.boxes, 1, { palette: { 0: "#9aa7b4" }, labels: mode !== "both" }); n += r.boxes.length; }
@@ -240,11 +246,29 @@ const failMsg = e => `${e.message || e}<small>${location.protocol === "file:" ? 
   s.querySelectorAll("[data-src]").forEach(b => b.onclick = () => { src = b.dataset.src; evT = performance.now(); ccT0 = performance.now(); go(); });
   canvas.addEventListener("click", () => { if (src === "evidence") { evIdx = (evIdx + 1) % EVIDENCE.length; evT = performance.now(); } if (src === "cctv") { ccIdx = (ccIdx + 1) % CCTV.length; ccT0 = performance.now(); } });
 
+  // YOLO Holmes: what the detections add up to, typed under the picture (D hides it)
+  const dEl = L("deduce"), dT = L("deduce-t");
+  let dShown = "", dShownAt = 0, dCand = "", dCandAt = 0, dType = 0;
+  function typeLine(text) {
+    clearInterval(dType); dShown = text; dShownAt = performance.now();
+    let i = 0; dT.textContent = ""; dEl.classList.add("on");
+    dType = setInterval(() => { dT.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(dType); }, 28);
+  }
+  function deduceFrame(boxes, kps) {
+    if (!window.Holmes) return;
+    const top = Holmes.deduce(boxes, kps)[0] || "";
+    const now = performance.now();
+    if (top !== dCand) { dCand = top; dCandAt = now; return; }
+    if (top && top !== dShown && now - dCandAt > 900 && now - dShownAt > 4200) typeLine(top);  // steady for a moment, and the last line had time to be read
+  }
+  function deduceReset() { clearInterval(dType); dShown = dCand = ""; dShownAt = 0; dT.textContent = ""; dEl.classList.remove("on"); }
+
   window.deckHooks.live = {
     enter() { here = true; visit++; go(); getModel(mode === "pose" ? "sherlock" : "pose").catch(() => { }); },
-    leave() { here = false; visit++; running = false; stopCam(); },
+    leave() { here = false; visit++; running = false; stopCam(); deduceReset(); },
     key(k) {
       if (k === "m" || k === "M") { mode = { sherlock: "pose", pose: "both", both: "sherlock" }[mode]; go(); }
+      if (k === "d" || k === "D") L("deduce").classList.toggle("hide");
       if (k === "c" || k === "C") { src = { cam: "evidence", evidence: "cctv", cctv: "cam" }[src]; evT = ccT0 = performance.now(); go(); }
     },
   };

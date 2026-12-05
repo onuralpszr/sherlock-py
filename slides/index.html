@@ -401,6 +401,7 @@
       <div class="overlay" id="live-overlay"></div>
       <div class="rec"><span class="led r blink"></span><span id="live-src-label">LIVE</span></div>
       <div class="coords readout" id="live-coords"></div>
+      <div class="deduce" id="deduce"><b>Holmes deduces</b><span id="deduce-t"></span></div>
     </div>
     <div class="panel">
       <p class="kicker" style="margin-bottom:10px">Investigation console</p>
@@ -417,7 +418,7 @@
       <div class="evlog" id="evlog"></div>
     </div>
   </div>
-  <aside class="notes">LIVE. Webcam first: show the props, hat, glasses, mask, phone, magnifying glass, the çini plate, the evidence markers. Slider changes confidence. Chips filter classes. M switches Sherlock / Pose / Both, C switches webcam / evidence photos / CCTV. If the webcam fails it falls back to evidence photos by itself. (15:45-20:00)</aside>
+  <aside class="notes">LIVE. Webcam first: show the props, hat, glasses, mask, phone, magnifying glass, the çini plate, the evidence markers. Slider changes confidence. Chips filter classes. M switches Sherlock / Pose / Both, C switches webcam / evidence photos / CCTV, D shows or hides the Holmes deductions (try Both and raise your hands). If the webcam fails it falls back to evidence photos by itself. (15:45-20:00)</aside>
 </section>
 
 <!-- ================================================================== 21. PLOT TWIST -->
@@ -551,6 +552,7 @@
 <script src="js/offline.js"></script>
 <script src="js/torch.js"></script>
 <script src="js/pip.js"></script>
+<script src="js/deduce.js"></script>
 <script type="module" src="js/live.js"></script>
 </body>
 </html>

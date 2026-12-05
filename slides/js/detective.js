@@ -246,6 +246,8 @@ function closeCase() {
   const secs = Math.round((performance.now() - startT) / 1000);
   $("closed-text").textContent = `${found.size} clue${found.size > 1 ? "s" : ""} in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}. The thief never stood a chance against a 2.5 million parameter detective.`;
   $("closed-clues").innerHTML = [...found].map(([c, f]) => clueChip(c, f)).join("");
+  const lines = window.Holmes ? Holmes.deduce([...found.keys()].map(c => ({ name: CLASSES[c] }))).slice(0, 2) : [];
+  $("closed-deduce").innerHTML = lines.length ? `<b>Holmes deduces</b>${lines.map(t => `<span>${t}</span>`).join(" ")}` : "";
   $("closed").classList.add("on");
   const rain = $("rain"); rain.innerHTML = "";
   const words = ["Clue", "Found", "Solved", "Evidence", "Elementary", "Case closed"];

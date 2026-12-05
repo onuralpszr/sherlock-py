@@ -154,3 +154,9 @@ html.phone #offline-badge { bottom: auto; top: calc(64px + env(safe-area-inset-t
 .load.ok .load-bar i { background: #3d7a4f; animation: none; }
 .load.bad { border-color: rgba(217, 72, 60, .5); background: rgba(217, 72, 60, .07); }
 .load.bad .load-bar i { background: #d9483c; animation: none; }
+
+/* YOLO Holmes: the deduction on the case closed card (js/deduce.js) */
+.deduction { margin: 12px 0 4px; padding: 10px 14px; border-left: 3px solid var(--brass); background: rgba(195, 149, 74, .1); border-radius: 6px;
+  font: italic 17px/1.4 var(--serif); color: var(--ink, #2a2118); text-align: left; }
+.deduction:empty { display: none; }
+.deduction b { display: block; font: 600 11px var(--mono); font-style: normal; letter-spacing: .18em; text-transform: uppercase; color: #8a5a2b; margin-bottom: 3px; }
