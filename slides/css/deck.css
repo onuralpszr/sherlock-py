@@ -162,7 +162,7 @@ em.hl { font-style: normal; background: linear-gradient(transparent 62%, rgba(21
 #clock { position: absolute; right: 22px; bottom: 16px; z-index: 52; font: 18px var(--mono); color: var(--brass-hi); background: rgba(15, 18, 22, .8); padding: 6px 14px; border-radius: 6px; border: 1px solid rgba(195, 149, 74, .4); display: none; }
 #clock.on { display: block; }
 #clock.late { color: #ff8a7a; border-color: #ff8a7a; }
-#hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; font: 16px var(--mono); color: #bfb299; background: rgba(10, 12, 15, .82); padding: 8px 16px; border-radius: 8px; transition: opacity 1s; pointer-events: none; }
+#hint { position: absolute; left: 50%; bottom: 18px; white-space: nowrap; transform: translateX(-50%); z-index: 60; font: 16px var(--mono); color: #bfb299; background: rgba(10, 12, 15, .82); padding: 8px 16px; border-radius: 8px; transition: opacity 1s; pointer-events: none; }
 #overview { position: fixed; inset: 0; z-index: 100; background: rgba(8, 10, 13, .94); display: none; padding: 40px; overflow: auto; }
 #overview.on { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; align-content: start; }
 #overview button { text-align: left; background: #1a2027; border: 1px solid rgba(195, 149, 74, .35); color: var(--paper); border-radius: 10px; padding: 14px 16px; cursor: pointer; font: 18px var(--serif); min-height: 96px; }

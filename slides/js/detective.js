@@ -239,6 +239,7 @@ function discover(b, sx, sy) {
   if (S.buzz) navigator.vibrate?.([40, 40, 90]);
   chime();
   renderCasebook();
+  pipFound(b);
   if (!closedShown && found.size >= Math.min(S.goal, CLASSES.length)) { closedShown = true; setTimeout(closeCase, 1400); }
 }
 function closeCase() {
@@ -258,24 +259,28 @@ function closeCase() {
   chime([523, 659, 784, 1047]);
 }
 function newCase() {
-  found.clear(); closedShown = false; lastFind = startT = performance.now();
+  found.clear(); combosDone.clear(); closedShown = false; lastFind = startT = performance.now();
   renderCasebook(); $("closed").classList.remove("on");
 }
 
 /* easter eggs: double-tap asks Holmes for a hint, five taps on the title switch to noir film */
-function holmesHint() {
-  const R = lensR(), m = mapping();
-  if (!m) return;
+function nearestClue() {
+  const m = mapping();
+  if (!m) return null;
   const cands = boxes.filter(b => b.conf >= 0.3 && !found.has(b.cls)).map(b => ({ b, x: m.x((b.x1 + b.x2) / 2), y: m.y((b.y1 + b.y2) / 2) }))
     .filter(p => src === "photos" || (p.x > 0 && p.y > 0 && p.x < W && p.y < H));
-  if (!cands.length) { toast("Nothing new here, Watson. Try another angle."); return; }
+  if (src === "photos") cands.forEach(p => {  // the photo pans with the lens: this is where the lens and that clue meet
+    p.x = (p.b.x1 + p.b.x2) / 2 * W / m.fw; p.y = (p.b.y1 + p.b.y2) / 2 * H / m.fh;
+  });
   cands.sort((a, b) => Math.hypot(a.x - lens.x, a.y - lens.y) - Math.hypot(b.x - lens.x, b.y - lens.y));
-  let { x, y, b } = cands[0];
-  if (src === "photos") {  // the photo pans with the lens: this is where the lens and that clue meet
-    x = (b.x1 + b.x2) / 2 * W / m.fw; y = (b.y1 + b.y2) / 2 * H / m.fh;
-  }
-  lens.tx = x; lens.ty = Math.max(R * 0.4, y); lens.placed = true;
-  toast(QUOTES[Math.floor(Math.random() * QUOTES.length)]);
+  return cands[0] || null;
+}
+function holmesHint(line) {
+  const c = nearestClue();
+  if (!c) { if (line !== false) toast("Nothing new here, Watson. Try another angle."); return false; }
+  lens.tx = c.x; lens.ty = Math.max(lensR() * 0.4, c.y); lens.placed = true;
+  if (line !== false) toast(line || QUOTES[Math.floor(Math.random() * QUOTES.length)]);  // Pip speaks for himself
+  return true;
 }
 let brandTaps = [];
 $("brand").addEventListener("click", () => {
@@ -287,6 +292,85 @@ $("brand").addEventListener("click", () => {
     chime(S.noir ? [392, 330, 262] : [523, 659]);
   }
 });
+
+/* ------------------------------------------------------------------ Pip, the detective's beagle (js/pip.js)
+   His tail wags faster the closer the glass is to a clue you have not found. Tap him and he sniffs one out.
+   Left alone too long he falls asleep. And he has opinions about some clues. */
+const pip = document.createElement("button");
+pip.id = "fpip"; pip.className = "pip" + (localStorage.getItem("sherlock-golden") ? " gold" : "");
+pip.setAttribute("aria-label", "Pip the beagle: tap for a sniff");
+pip.innerHTML = `<span class="pip-bubble"></span>${window.Pip ? Pip.svg() : ""}`;
+$("casebook").prepend(pip);
+let pipT = 0, pipMoodT = 0, pipLast = performance.now();
+function pipSay(text, ms = 3200) {
+  pip.querySelector(".pip-bubble").textContent = text;
+  pip.classList.add("talk"); clearTimeout(pipT); pipT = setTimeout(() => pip.classList.remove("talk"), ms);
+}
+function pipMood(m, ms = 1600) {
+  pip.classList.remove("happy", "shock", "flip"); void pip.offsetWidth; pip.classList.add(m);
+  clearTimeout(pipMoodT); pipMoodT = setTimeout(() => pip.classList.remove(m), ms);
+}
+function bark() { chime([196, 147]); if (S.buzz) navigator.vibrate?.([25, 30, 25]); }
+let pipTaps = [];
+pip.addEventListener("click", e => {
+  e.stopPropagation();
+  const now = performance.now();
+  pipLast = now;
+  if (pip.classList.contains("sleep")) { pip.classList.remove("sleep"); pipMood("shock", 900); pipSay("Wha? I was thinking. With my eyes closed."); return; }
+  pipTaps = pipTaps.filter(t => now - t < 2500).concat(now);
+  if (pipTaps.length >= 6) { pipTaps = []; pipMood("flip", 1100); bark(); pipSay("A backflip! Now give me a clue to find."); return; }
+  bark(); pipMood("happy", 900);
+  if (!model || !running) { pipSay("Woof! Open the case first."); return; }
+  pipSay(holmesHint(false) ? "Sniff sniff… over there!" : "Nothing here. Try a new angle, human.", 2600);
+});
+setInterval(() => {  // warmer / colder, and a nap when nothing happens
+  const now = performance.now();
+  if (!running || $("intro").classList.contains("on") || document.hidden) return;
+  if (now - Math.max(lastFind, pipLast) > 45000) { pip.classList.remove("warm", "hot"); pip.classList.add("sleep"); return; }
+  const c = S.mode === "full" ? null : nearestClue();
+  const d = c ? Math.hypot(c.x - lens.x, c.y - lens.y) / Math.min(W, H) : 9;
+  pip.classList.toggle("hot", d < 0.22);
+  pip.classList.toggle("warm", d >= 0.22 && d < 0.45);
+}, 300);
+// some clues get a comment, some pairs get a bonus stamp
+const PIP_SAYS = { magnifying_glass: "Another magnifier! Are you replacing me?", umbrella: "Of course there's an umbrella. It's always raining here.",
+  footprint: "Footprints! My favourite. Sniff…", tiny_key: "The tiny key! Even my nose missed that one.", stolen_cini: "THE ÇİNİ! Good human!",
+  hat: "Nice hat. Mine is better.", suspect_mask: "A mask… very suspicious.", phone: "Is that the phone you're holding? Very meta." };
+const COMBOS = [[["tiny_key", "safe"], "Safe cracked", "the key fits the safe"], [["person", "suspect_mask"], "Unmasked", "the suspect is a person after all"],
+  [["footprint", "fingerprint"], "Forensics", "prints from both ends"], [["letter", "case_file"], "Paper trail", "read everything twice"],
+  [["hat", "glasses", "umbrella"], "Disguise kit", "the thief dressed for London"]];
+const combosDone = new Set();
+function pipFound(b) {
+  pipLast = performance.now();
+  pip.classList.remove("sleep");
+  pipMood(b.name === "stolen_cini" ? "flip" : "happy", 1100);
+  if (PIP_SAYS[b.name]) pipSay(PIP_SAYS[b.name]);
+  const names = new Set([...found.keys()].map(c => CLASSES[c]));
+  const combo = COMBOS.find(([need, t]) => !combosDone.has(t) && need.includes(b.name) && need.every(n => names.has(n)));
+  if (combo) { combosDone.add(combo[1]); setTimeout(() => { stamp(combo[1], combo[2]); chime([784, 988, 1175]); }, 1500); }
+  if (found.size === CLASSES.length) {
+    localStorage.setItem("sherlock-golden", 1); pip.classList.add("gold");
+    setTimeout(() => { stamp("All 18", "Pip earns the golden hat"); pipSay("All eighteen! Golden hat, forever. You're the real Sherlock."); }, 2600);
+  }
+}
+// shake the phone: thunder and lightning on demand, and Pip does not like it
+let lastShake = 0;
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity || e.acceleration;
+  if (!a || !running) return;
+  const g = Math.hypot(a.x || 0, a.y || 0, a.z || 0), now = performance.now();
+  if (g > 26 && now - lastShake > 4000) {
+    lastShake = now; boltAt = now; nextBolt = now + 9000; thunder();
+    pip.classList.remove("sleep"); pipMood("shock", 1400); pipSay("Thunder! I'm not scared. You're scared.");
+  }
+}
+function listenShake() {  // iPhone asks for permission, and only during a tap
+  try {
+    const ask = window.DeviceMotionEvent?.requestPermission;
+    if (ask) ask().then(r => r === "granted" && addEventListener("devicemotion", onMotion)).catch(() => { });
+    else addEventListener("devicemotion", onMotion);
+  } catch { }
+}
 
 /* ------------------------------------------------------------------ drawing */
 // soft drifting fog for the dark part of the screen: random dots blown up with smoothing look like clouds
@@ -541,9 +625,11 @@ async function start(kind) {
   if (!running) { running = true; detectLoop(); }
   if (!loading.ready && !loading.failed) showLoad(loading.step);
   toast(kind === "cam" ? "Move the glass over things. Double-tap for a hint." : "Drag the glass over the photo. Double-tap for a hint.", 3600);
+  const h = new Date().getHours();
+  setTimeout(() => pipSay(h >= 22 || h < 5 ? "Working late, detective? So is the thief." : "Hi, I'm Pip. My tail wags faster near a clue.", 4200), 4000);
 }
-$("go-cam").onclick = () => start("cam");
-$("go-photos").onclick = () => start("photos");
+$("go-cam").onclick = () => { listenShake(); start("cam"); };
+$("go-photos").onclick = () => { listenShake(); start("photos"); };
 if (!PHOTOS.length) $("go-photos").hidden = true;
 if (!isSecureContext) $("intro-note").textContent = "This link is not https, so the phone will not open the camera. The evidence photos still work.";
 syncSettings();
