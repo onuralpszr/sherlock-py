@@ -1,4 +1,4 @@
-/* the EN / TR switch and the language change effect (js/i18n.js) */
+/* shared by the deck and the field kit: the EN / TR switch, the language change effect (js/i18n.js) and the offline badge (js/offline.js) */
 .langsw { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
   background: rgba(15, 18, 22, .78); border: 1px solid rgba(195, 149, 74, .5); color: #9a8f7a; font: 600 14px "JetBrains Mono", monospace; letter-spacing: .08em; }
 .langsw span { transition: color .3s; }
@@ -37,3 +37,13 @@ html[lang="tr"] .task.used::after { content: "BU AKŞAM"; }
 html[lang="tr"] .cg.no::after { content: "BİLİNMİYOR"; }
 html[lang="tr"] .negs .neg::after { content: "0 etiket"; }
 html[lang="tr"] #clues:empty::before { content: "Defterin boş. Aramaya başla!"; }
+
+/* offline badge: saving progress, "works offline", and a new deploy waiting for a reload */
+#offline-badge { position: fixed; left: 16px; bottom: 16px; z-index: 90; display: flex; align-items: center; gap: 8px;
+  font: 13px "JetBrains Mono", monospace; color: #ebdfc4; background: rgba(12, 15, 19, .88); border: 1px solid rgba(195, 149, 74, .45);
+  padding: 6px 12px 6px 8px; border-radius: 999px; opacity: 0; transform: translateY(8px); transition: .4s; pointer-events: none; }
+#offline-badge.on { opacity: 1; transform: none; }
+#offline-badge .ring { width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(#62d6e3 calc(var(--p) * 360deg), rgba(98, 214, 227, .2) 0); }
+#offline-badge .ok { font-style: normal; color: #14100b; background: #8fbf7a; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; }
+#offline-badge.update { pointer-events: auto; cursor: pointer; border-color: #62d6e3; }
+#offline-badge.update .ok { background: #62d6e3; }

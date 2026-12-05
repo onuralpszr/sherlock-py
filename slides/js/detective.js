@@ -20,7 +20,7 @@ const canvas = $("view"), ctx = canvas.getContext("2d");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ------------------------------------------------------------------ settings */
-const DEFAULTS = { mode: "lens", lens: 0.42, zoom: 2, gloom: 0.85, dusk: 14, conf: 0.45, goal: 5, camera: "environment",
+const DEFAULTS = { mode: "lens", lens: 0.42, zoom: 2, gloom: 0.85, dusk: 14, conf: 0.45, goal: 5, timer: 120, camera: "environment",
   labels: true, buzz: true, sound: true, noir: false };
 const KEY = "sherlock-field-kit";
 let S = { ...DEFAULTS };
@@ -240,29 +240,105 @@ function discover(b, sx, sy) {
   chime();
   renderCasebook();
   pipFound(b);
+  clockBonus(sx, sy);
   if (!closedShown && found.size >= Math.min(S.goal, CLASSES.length)) { closedShown = true; setTimeout(closeCase, 1400); }
 }
-function closeCase() {
+function closeCase(lost = false) {
   const secs = Math.round((performance.now() - startT) / 1000);
+  clockStop();
+  $("closed").classList.toggle("lost", lost);
+  closedLost = lost;
+  closedTitles();
   $("closed-text").textContent = t(found.size > 1 ? "{n} clues in {time}. The thief never stood a chance against a 2.5 million parameter detective." : "{n} clue in {time}. The thief never stood a chance against a 2.5 million parameter detective.",
-    { n: found.size, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}` });
+    { n: found.size, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}` }) + (S.timer && !lost ? " " + t("Solved with {time} left.", { time: mmss(tLeft) }) : "");
+  if (lost) $("closed-text").textContent = t(found.size === 1 ? "{n} clue found. So close: one more look next time." : "{n} clues found. So close: one more look next time.", { n: found.size });
   $("closed-clues").innerHTML = [...found].map(([c, f]) => clueChip(c, f)).join("");
   const lines = window.Holmes ? Holmes.deduce([...found.keys()].map(c => ({ name: CLASSES[c] }))).slice(0, 2) : [];
   $("closed-deduce").innerHTML = lines.length ? `<b>${t("Holmes deduces")}</b>${lines.map(t => `<span>${t}</span>`).join(" ")}` : "";
   $("closed").classList.add("on");
   const rain = $("rain"); rain.innerHTML = "";
-  const words = ["Clue", "Found", "Solved", "Evidence", "Elementary", "Case closed"].map(w => t(w));
+  const words = (lost ? ["Time's up", "Escaped", "Next time", "So close", "Tick tock"] : ["Clue", "Found", "Solved", "Evidence", "Elementary", "Case closed"]).map(w => t(w));
   for (let i = 0; i < 22; i++) {
     const w = document.createElement("span");
     w.textContent = words[i % words.length];
     w.style.cssText = `left:${Math.random() * 92}%;--r:${(Math.random() * 50 - 25).toFixed(0)}deg;animation-delay:${(Math.random() * 1.4).toFixed(2)}s;font-size:${(12 + Math.random() * 10).toFixed(0)}px`;
     rain.appendChild(w);
   }
-  if (S.buzz) navigator.vibrate?.([60, 60, 60, 60, 200]);
-  chime([523, 659, 784, 1047]);
+  if (S.buzz) navigator.vibrate?.(lost ? [300, 100, 300] : [60, 60, 60, 60, 200]);
+  chime(lost ? [392, 330, 262, 196] : [523, 659, 784, 1047]);
+}
+let closedLost = false;
+function closedTitles() {
+  $("closed-stamp").textContent = t(closedLost ? "Time's up" : "Case Closed");
+  $("closed-title").textContent = t(closedLost ? "The thief got away." : "Elementary.");
+}
+
+/* ------------------------------------------------------------------ the clock: 2 minutes, every clue adds 15 seconds
+   It runs only while you can play (the model is ready, no sheet is open, the tab is visible). The last ten seconds tick,
+   shake and pulse red; a found clue sends a golden "+15s" flying into the clock. */
+const BONUS = 15000;
+let tLeft = S.timer * 1000, tPrev = 0, tOn = false, timeUp = false, lastSec = -1, hurried = false;
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+function clockDraw() {
+  const el = $("clock");
+  el.hidden = !S.timer;
+  if (!S.timer) return;
+  $("clock-t").textContent = timeUp ? "0:00" : mmss(tLeft);
+  el.style.setProperty("--f", Math.max(0, Math.min(1, tLeft / (S.timer * 1000))).toFixed(3));
+  const panic = !timeUp && tOn && tLeft <= 10000;
+  el.classList.toggle("panic", panic);
+  document.documentElement.classList.toggle("panic", panic);
+  el.classList.toggle("done", timeUp);
+}
+function clockReset() { tLeft = S.timer * 1000; timeUp = false; hurried = false; lastSec = -1; clockDraw(); }
+function clockStop() { tOn = false; clockDraw(); }
+setInterval(() => {
+  const now = performance.now(), dt = tPrev ? now - tPrev : 0;
+  tPrev = now;
+  const can = S.timer > 0 && !timeUp && running && loading.ready && !closedShown && !document.hidden &&
+    !["intro", "closed", "settings"].some(id => $(id).classList.contains("on"));
+  tOn = can;
+  if (!can) { clockDraw(); return; }
+  tLeft -= dt;
+  const sec = Math.ceil(tLeft / 1000);
+  if (tLeft <= 10000 && sec !== lastSec && sec > 0) {  // tick tock
+    lastSec = sec;
+    chime([sec <= 3 ? 1320 : 990]);
+    if (S.buzz) navigator.vibrate?.(sec <= 3 ? 60 : 20);
+    if (!hurried) { hurried = true; pipSay("Hurry! Ten seconds!", 2400); pipMood("shock", 900); }
+  }
+  if (tLeft <= 0) {
+    tLeft = 0; timeUp = true; closedShown = true; clockDraw();
+    pip.classList.remove("sleep"); pipSay("The thief got away… but I smelled where they went. Again?", 4000);
+    stamp("Time's up", "the thief got away");
+    if (S.buzz) navigator.vibrate?.([200, 80, 200]);
+    setTimeout(() => closeCase(true), 1300);
+    return;
+  }
+  clockDraw();
+}, 100);
+function clockBonus(sx, sy) {
+  if (!S.timer || timeUp || closedShown) return;
+  tLeft += BONUS; lastSec = -1; if (tLeft > 10000) hurried = false;
+  const to = $("clock").getBoundingClientRect(), fly = document.createElement("div");
+  fly.className = "bonus"; fly.textContent = "+15s";
+  document.body.appendChild(fly);
+  const x0 = sx !== undefined ? sx / dpr : innerWidth / 2, y0 = sy !== undefined ? sy / dpr : innerHeight / 2;
+  const x1 = to.left + to.width / 2, y1 = to.top + to.height / 2;
+  fly.animate([
+    { transform: `translate(${x0}px, ${y0}px) translate(-50%, -50%) scale(.6)`, opacity: 0 },
+    { transform: `translate(${x0}px, ${y0 - 40}px) translate(-50%, -50%) scale(1.5)`, opacity: 1, offset: .25 },
+    { transform: `translate(${(x0 + x1) / 2}px, ${Math.min(y0, y1) - 30}px) translate(-50%, -50%) scale(1.1)`, opacity: 1, offset: .6 },
+    { transform: `translate(${x1}px, ${y1}px) translate(-50%, -50%) scale(.5)`, opacity: .2 }
+  ], { duration: 1100, easing: "cubic-bezier(.5, 0, .3, 1)" }).onfinish = () => {
+    fly.remove();
+    const c = $("clock"); c.classList.remove("gain"); void c.offsetWidth; c.classList.add("gain");
+    chime([880, 1175]);
+  };
+  clockDraw();
 }
 function newCase() {
-  found.clear(); combosDone.clear(); closedShown = false; lastFind = startT = performance.now();
+  found.clear(); combosDone.clear(); closedShown = false; lastFind = startT = performance.now(); clockReset();
   renderCasebook(); $("closed").classList.remove("on");
 }
 
@@ -595,6 +671,7 @@ document.querySelectorAll(".seg").forEach(seg => seg.addEventListener("click", a
   save(); syncSettings();
   if (k === "camera" && src === "cam") openCam().catch(err => toast(err.message || String(err)));
   if (k === "goal" && found.size < S.goal) closedShown = false;
+  if (k === "timer") clockReset();
 }));
 document.querySelectorAll("#settings input").forEach(i => i.addEventListener("input", () => {
   S[i.dataset.key] = i.type === "checkbox" ? i.checked : +i.value;
@@ -636,7 +713,7 @@ $("go-photos").onclick = () => { listenShake(); start("photos"); };
 if (!PHOTOS.length) $("go-photos").hidden = true;
 if (!isSecureContext) $("intro-note").textContent = t("This link is not https, so the phone will not open the camera. The evidence photos still work.");
 // a language change redraws the text this script wrote
-document.addEventListener("langchange", () => { showLoad(loading.step, loading.text, loading.detail); showDevice(); renderCasebook(); if (pip.said) pip.querySelector(".pip-bubble").textContent = t(pip.said); });
+document.addEventListener("langchange", () => { closedTitles(); showLoad(loading.step, loading.text, loading.detail); showDevice(); renderCasebook(); if (pip.said) pip.querySelector(".pip-bubble").textContent = t(pip.said); });
 syncSettings();
 requestAnimationFrame(draw);
 if (Q.get("src") === "photos" || Q.get("src") === "evidence") start("photos");

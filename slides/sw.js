@@ -6,12 +6,14 @@
 const BUILD = "__BUILD__";
 const CACHE = "sherlock-" + BUILD;
 const DEV = BUILD.startsWith("__");  // not stamped by the deploy: local testing, so fresh files first and the cache only offline
-const SHELL = ["./", "index.html", "detective.html", "manifest.webmanifest", "fonts/fonts.css",
+const SHELL = [  // the page and its scripts; a deploy changes BUILD, so every visitor gets a fresh copy
+  "./", "index.html", "detective.html", "manifest.webmanifest", "fonts/fonts.css",
   "css/deck.css", "css/slides.css", "css/mobile.css", "css/motion.css", "css/detective.css", "css/pip.css", "css/i18n.css",
   "js/data.js", "js/i18n.js", "js/i18n-tr.js", "js/deck.js", "js/mobile.js", "js/offline.js", "js/torch.js", "js/pip.js", "js/deduce.js", "js/live.js", "js/detective.js", "vendor/yolo/dist/index.js"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: "reload" skips the browser HTTP cache, so a new deploy never stores the files of the old one
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -52,7 +54,7 @@ self.addEventListener("message", e => {
     for (let i = 0; i < list.length; i += 6) {  // a few at a time
       await Promise.all(list.slice(i, i + 6).map(async f => {
         if (await cache.match(f)) return;
-        try { await cache.add(f); } catch { failed++; }
+        try { await cache.add(new Request(f, { cache: "reload" })); } catch { failed++; }
       }));
       done = Math.min(list.length, i + 6);
       reply({ type: "cache-progress", done, total: list.length });

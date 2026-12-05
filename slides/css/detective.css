@@ -108,12 +108,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 
 /* offline badge (js/offline.js) */
-#offline-badge { position: fixed; left: 16px; bottom: 16px; z-index: 90; display: flex; align-items: center; gap: 8px;
-  font: 13px "JetBrains Mono", monospace; color: #ebdfc4; background: rgba(12, 15, 19, .88); border: 1px solid rgba(195, 149, 74, .45);
-  padding: 6px 12px 6px 8px; border-radius: 999px; opacity: 0; transform: translateY(8px); transition: .4s; pointer-events: none; }
-#offline-badge.on { opacity: 1; transform: none; }
-#offline-badge .ring { width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(#62d6e3 calc(var(--p) * 360deg), rgba(98, 214, 227, .2) 0); }
-#offline-badge .ok { font-style: normal; color: #14100b; background: #8fbf7a; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; }
 html.phone #offline-badge { bottom: auto; top: calc(64px + env(safe-area-inset-top, 0px)); }
 #offline-badge { bottom: auto; top: calc(66px + env(safe-area-inset-top, 0px)); left: 14px; }
 
@@ -160,3 +154,36 @@ html.phone #offline-badge { bottom: auto; top: calc(64px + env(safe-area-inset-t
   font: italic 17px/1.4 var(--serif); color: var(--ink, #2a2118); text-align: left; }
 .deduction:empty { display: none; }
 .deduction b { display: block; font: 600 11px var(--mono); font-style: normal; letter-spacing: .18em; text-transform: uppercase; color: #8a5a2b; margin-bottom: 3px; }
+
+/* the clock: a ring that empties, gold when a clue adds time, red and shaking in the last ten seconds */
+#clock { position: relative; margin-left: auto; width: 54px; height: 54px; flex: none; display: grid; place-items: center; }
+#clock[hidden] { display: none; }
+#clock:not([hidden]) + #score { margin-left: 0; }
+#clock svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+#clock circle { fill: rgba(15, 18, 22, .78); stroke-width: 3.2; }
+#clock .track { stroke: rgba(195, 149, 74, .25); }
+#clock .arc { fill: none; stroke: var(--scan); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--f, 1) * 100);
+  transition: stroke-dashoffset .25s linear, stroke .4s; filter: drop-shadow(0 0 4px rgba(98, 214, 227, .6)); }
+#clock b { position: relative; font: 700 14px var(--mono); color: var(--paper); }
+#clock.gain { animation: clock-gain .7s cubic-bezier(.3, 1.6, .5, 1); }
+#clock.gain .arc { stroke: var(--brass-hi); filter: drop-shadow(0 0 8px rgba(226, 189, 120, .9)); }
+@keyframes clock-gain { 40% { transform: scale(1.35); } }
+#clock.panic .arc { stroke: #ff5a4a; filter: drop-shadow(0 0 6px rgba(255, 90, 74, .9)); }
+#clock.panic b { color: #ff8a7a; }
+#clock.panic { animation: clock-shake .5s ease-in-out infinite; }
+@keyframes clock-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg) scale(1.08); } 75% { transform: rotate(7deg) scale(1.08); } }
+#clock.done .arc { stroke: transparent; } #clock.done b { color: #a59674; }
+#panic { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(200, 30, 20, .55) 100%); }
+html.panic #panic { animation: heartbeat 1s ease-in-out infinite; }
+@keyframes heartbeat { 0%, 100% { opacity: .15; } 15% { opacity: .9; } 30% { opacity: .3; } 45% { opacity: .75; } }
+.bonus { position: fixed; left: 0; top: 0; z-index: 9; pointer-events: none; font: 800 26px var(--mono); color: var(--brass-hi);
+  text-shadow: 0 0 12px rgba(226, 189, 120, .9), 0 2px 0 #3a2a14; }
+/* time's up: the closing card in red ink */
+#closed.lost .stamp-big { color: #ff6a5a; border-color: #ff6a5a; }
+#closed.lost .card { box-shadow: 0 0 0 3px rgba(200, 40, 30, .5), 0 20px 60px rgba(0, 0, 0, .6); }
+#closed.lost #rain span { color: #ff8a7a; }
+@media (prefers-reduced-motion: reduce) { #clock.panic, html.panic #panic, #clock.gain { animation: none; } }
+/* the toast steps up while Pip is talking, so the two never cover each other */
+#toast { transition: opacity .3s, transform .3s, bottom .3s; }
+body:has(#fpip.talk) #toast { bottom: calc(150px + var(--safe-b)); }

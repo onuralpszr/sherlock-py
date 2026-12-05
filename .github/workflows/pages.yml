@@ -28,6 +28,9 @@ jobs:
         run: |
           cd slides
           sed -i "s/__BUILD__/${GITHUB_SHA::8}/" sw.js
+          # every deploy gets new links for the styles and scripts, so a browser never keeps last deploy's copy
+          sed -i -E "s#(href|src)=\"((css|js|fonts)/[^\"?]+)\"#\1=\"\2?v=${GITHUB_SHA::8}\"#g" index.html detective.html
+          grep -c "?v=${GITHUB_SHA::8}" index.html detective.html
           find . -type f ! -name CNAME ! -name sw.js ! -name precache.json ! -name '*.md' ! -name '*.d.ts' ! -name package.json \
             | sed 's|^\./||' | sort | python3 -c 'import json, sys; print(json.dumps({"files": sys.stdin.read().split()}))' > precache.json
           python3 -c 'import json; print(len(json.load(open("precache.json"))["files"]), "files for offline")'

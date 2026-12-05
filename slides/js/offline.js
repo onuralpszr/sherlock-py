@@ -30,8 +30,22 @@
       show(`<i class="ok">✓</i>${t("works offline")}${d.failed ? ` (${t("{n} files missing", { n: d.failed })})` : ""}`, "done", 6000);
     }
   });
-  navigator.serviceWorker.register("sw.js").then(async () => {
-    const reg = await navigator.serviceWorker.ready;
+  // a new deploy: the new worker takes over, and the page reloads by itself if it just opened (or sits on the first
+  // slide or the game's start card); in the middle of a talk it only offers a reload, it never jumps under the speaker
+  const born = performance.now(), hadWorker = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadWorker || reloading) return;
+    const idle = performance.now() - born < 20000 || (deck ? window.deck?.cur === 0 : document.getElementById("intro")?.classList.contains("on"));
+    if (idle) { reloading = true; location.reload(); return; }
+    show(`<i class="ok">↻</i>${t("New version ready, tap to reload")}`, "done update");
+    badge.onclick = () => location.reload();
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(async reg => {
+    reg.update().catch(() => { });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => { }); });
+    setInterval(() => reg.update().catch(() => { }), 15 * 60000);
+    await navigator.serviceWorker.ready;
     if (deck && !window.deckPhone) reg.active?.postMessage({ type: "cache-all" });
   }).catch(e => console.warn("offline cache unavailable", e));
 })();

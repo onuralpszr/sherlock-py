@@ -81,8 +81,10 @@ under it. The live demo on a phone is the **field kit** (`detective.html`), a sm
 * 🔍 move a magnifying glass over the camera view (or the evidence photos); clues only show under the glass
 * 🌒 the dark creeps in from the corners until you find the next clue, then lifts
 * 🗂️ every find is stamped CLUE FOUND and goes into your casebook, then the case is closed
+* ⏱️ a 2 minute clock, and every clue adds 15 seconds (a golden +15s flies into it); the last ten seconds tick and pulse
+  red, and at zero the thief gets away; the gear sets it to off, 1, 2 or 3 minutes, a link can too (`?timer=60`)
 * ⚙️ the gear changes the search style (magnifier, torch, show all), lens size, zoom, how dark it gets, how many clues
-  close the case, camera, sound and vibration; links can preset them, e.g. `detective.html?goal=3&mode=torch`
+  close the case, the time limit, the language, camera, sound and vibration; links can preset them, e.g. `detective.html?goal=3&mode=torch`
 * 🥚 double-tap and Holmes moves the lens to a clue; the title hides one more surprise
 
 Phones only open the camera on an https page, so use the published site (or localhost) for the camera.
@@ -93,7 +95,9 @@ On a phone the field kit can be added to the home screen and opens full screen l
 Venue Wi-Fi can fail, so the talk does not need it. The ONNX Runtime Web files are vendored in `slides/vendor/ort`, so
 nothing loads from a CDN. On the published site a service worker saves the deck, models, photos and runtime: open
 the deck once on the laptop, wait for the **works offline** badge, and everything keeps running with no network.
-Every deploy gets a fresh cache. The runtime's usage ping is turned off, so no request leaves the page.
+Every deploy gets a fresh cache: the styles and scripts get new links, the worker fetches past the browser cache, and an
+open page reloads by itself when it just opened (mid-talk it only offers a tap to reload). The runtime's usage ping is
+turned off, so no request leaves the page.
 
 ## 🔎 The 18 clues
 
