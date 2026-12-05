@@ -104,11 +104,11 @@ const failMsg = e => `${e.message || e}<small>${location.protocol === "file:" ? 
   const lastSeen = {};
   let evidenceNo = 0;
 
-  const say = (html, spin = false) => { overlay.innerHTML = html ? (spin ? '<div class="spin"></div>' : "") + html : ""; };
+  const say = (html, spin = false) => { overlay.innerHTML = html ? (spin ? '<div class="spin"></div>' : "") + t(html) : ""; };
   const mark = () => {
     s.querySelectorAll("[data-model]").forEach(b => b.classList.toggle("on", b.dataset.model === mode));
     s.querySelectorAll("[data-src]").forEach(b => b.classList.toggle("on", b.dataset.src === src));
-    L("live-src-label").textContent = { cam: "LIVE · WEBCAM", evidence: "EVIDENCE ROOM", cctv: "CCTV · CAM 03" }[src];
+    L("live-src-label").textContent = t({ cam: "LIVE · WEBCAM", evidence: "EVIDENCE ROOM", cctv: "CCTV · CAM 03" }[src]);
   };
   // class chips
   L("chips").innerHTML = CLASSES.map((c, i) => `<button class="on" data-c="${i}" style="--c:${COLORS[i]}">${c}</button>`).join("") + `<button class="on" data-c="all" style="--c:#c3954a">all</button>`;
@@ -169,7 +169,7 @@ const failMsg = e => `${e.message || e}<small>${location.protocol === "file:" ? 
         evidenceNo++;
         const t = new Date().toTimeString().slice(0, 8);
         const div = document.createElement("div");
-        div.innerHTML = `${t} <i>EVIDENCE #${String(evidenceNo).padStart(2, "0")}</i> ${b.name} ${b.conf.toFixed(2)}`;
+        div.innerHTML = `${t} <i>${window.t("EVIDENCE")} #${String(evidenceNo).padStart(2, "0")}</i> ${b.name} ${b.conf.toFixed(2)}`;
         L("evlog").prepend(div);
         while (L("evlog").children.length > 14) L("evlog").lastChild.remove();
       }
@@ -227,7 +227,7 @@ const failMsg = e => `${e.message || e}<small>${location.protocol === "file:" ? 
     await gpuReady;
     if (!here) return;
     if (src === "cam") {
-      say("Asking for the webcam...", true);
+      say("Asking for the webcam…", true);
       const ok = await startCam();
       if (!here) return;  // we left the slide while the browser was asking
       if (!ok) {
@@ -237,7 +237,7 @@ const failMsg = e => `${e.message || e}<small>${location.protocol === "file:" ? 
     }
     if (src !== "cam") stopCam();
     const want = mode === "both" ? ["sherlock", "pose"] : [mode];
-    if (!want.every(k => loaded[k])) say(`Loading ${want.join(" + ")} model on ${gpuStatus === "webgpu" ? "WebGPU" : `CPU (${gpuNote})`}...<small>The first load also fetches ONNX Runtime Web (about 25 MB, cached afterwards)</small>`, true);
+    if (!want.every(k => loaded[k])) say(`${t("Loading {m} model on {d}…", { m: want.join(" + "), d: gpuStatus === "webgpu" ? "WebGPU" : `CPU (${gpuNote})` })}<small>${t("The first load also fetches ONNX Runtime Web (about 25 MB, cached afterwards)")}</small>`, true);
     try { await Promise.all(want.map(getModel)); } catch (e) { console.error(e); say(failMsg(e)); return; }
     if (!here) { stopCam(); return; }
     if (!running) { running = true; loop(); }
@@ -261,6 +261,7 @@ const failMsg = e => `${e.message || e}<small>${location.protocol === "file:" ? 
     if (top !== dCand) { dCand = top; dCandAt = now; return; }
     if (top && top !== dShown && now - dCandAt > 900 && now - dShownAt > 4200) typeLine(top);  // steady for a moment, and the last line had time to be read
   }
+  document.addEventListener("langchange", () => { mark(); dShown = dCand = ""; dShownAt = 0; });
   function deduceReset() { clearInterval(dType); dShown = dCand = ""; dShownAt = 0; dT.textContent = ""; dEl.classList.remove("on"); }
 
   window.deckHooks.live = {
@@ -284,7 +285,7 @@ const failMsg = e => `${e.message || e}<small>${location.protocol === "file:" ? 
   const TWIST_CONF = D.demo?.twistConf || .3, SHOW_CONF = .5;
   let idx = 0, modeTw = "std", busy = false, revealed = false, asked = false;
   const L = id => document.getElementById(id);
-  const say = (html, spin) => { overlay.innerHTML = html ? (spin ? '<div class="spin"></div>' : "") + html : ""; };
+  const say = (html, spin) => { overlay.innerHTML = html ? (spin ? '<div class="spin"></div>' : "") + t(html) : ""; };
 
   L("twist-thumbs").innerHTML = SCENES.map((t, i) => `<img src="${t}" data-i="${i}" alt="scene ${i + 1}">`).join("");
   L("twist-thumbs").addEventListener("click", e => { const im = e.target.closest("img"); if (im) { idx = +im.dataset.i; run("std"); } });
@@ -316,7 +317,7 @@ const failMsg = e => `${e.message || e}<small>${location.protocol === "file:" ? 
     s.querySelectorAll("#twist-thumbs img").forEach((im, i) => im.classList.toggle("on", i === idx));
     lens.classList.remove("on"); stamp.classList.remove("on");
     try {
-      if (!loaded.sherlock) say("Loading the Sherlock model...", true);
+      if (!loaded.sherlock) say("Loading the Sherlock model…", true);
       const model = await getModel("sherlock");
       const img = await bitmap(SCENES[idx]);
       const W = img.width, H = img.height;

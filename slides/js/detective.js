@@ -33,7 +33,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 
 /* ------------------------------------------------------------------ model (WebGPU when there is a real GPU) */
 let device = "cpu", model = null, lastMs = 0, boxes = [], running = false;
-const say = t => { $("status").textContent = t || ""; };
+const say = s => { $("status").textContent = s ? t(s) : ""; };
 async function pickDevice() {
   const forced = Q.get("device");
   if (forced === "cpu" || forced === "webgpu") return forced;
@@ -59,10 +59,10 @@ function showLoad(step, text, detail) {
   const pct = loading.ready ? 100 : Math.round(step === 1 && loading.total ? 10 + 75 * loading.done / loading.total : [3, 10, 88, 100][step]);
   $("load-bar").style.width = pct + "%";
   $("load-pct").textContent = pct + "%";
-  if (text) $("load-step").textContent = text;
-  if (detail !== undefined) $("load-detail").textContent = detail;
+  if (text) { loading.text = text; $("load-step").textContent = t(text); }
+  if (detail !== undefined) { loading.detail = detail; $("load-detail").textContent = typeof detail === "function" ? detail() : t(detail); }
   $("load").classList.toggle("ok", loading.ready);
-  if (running && !loading.ready && !loading.failed) say(`🔍 ${step < 2 ? "Loading the detective" : "Warming up"}… ${pct}%`);
+  if (running && !loading.ready && !loading.failed) say(`🔍 ${t(step < 2 ? "Loading the detective" : "Warming up")}… ${pct}%`);
 }
 async function fetchAll(urls, onBytes) {
   const res = await Promise.all(urls.map(u => fetch(u).then(r => { if (!r.ok) throw new Error(`${u.split("/").pop()}: HTTP ${r.status}`); return r; })));
@@ -82,7 +82,7 @@ const modelReady = (async () => {
   showLoad(1, device === "webgpu" ? "GPU found. Packing the magnifier…" : "No GPU here, the CPU will do. Packing the magnifier…", "");
   const [bytes] = await fetchAll(files, n => {
     loading.done += n;
-    showLoad(1, undefined, `${mb(loading.done)} of ${mb(loading.total)} MB · first visit only`);
+    showLoad(1, undefined, () => t("{a} of {b} MB · first visit only", { a: mb(loading.done), b: mb(loading.total) }));
   });
   showLoad(2, device === "webgpu" ? "Warming up the GPU (compiling shaders)…" : "Warming up the detective…", "");
   try { model = await YOLO.load(bytes, { device, ortBaseUrl: ORT }); }
@@ -97,7 +97,7 @@ const modelReady = (async () => {
     const t0 = performance.now(); await model.predict(c, { conf: 0.9 }); lastMs = performance.now() - t0;
   } catch { /* the real loop will report problems */ }
   loading.ready = true;
-  showLoad(3, "The detective is ready.", `${device === "webgpu" ? "WebGPU" : "CPU (wasm)"} · ${CLASSES.length} clues known · everything stays on this device`);
+  showLoad(3, "The detective is ready.", () => t("{dev} · {n} clues known · everything stays on this device", { dev: device === "webgpu" ? "WebGPU" : "CPU (wasm)", n: CLASSES.length }));
   if (running) say("");
   showDevice();
   return model;
@@ -106,9 +106,9 @@ modelReady.catch(e => {
   console.error(e); loading.failed = true;
   const why = location.protocol === "file:" ? "Open this page over http." : navigator.onLine ? (e.message || String(e)) : "You are offline and this device has not saved the kit yet.";
   $("load").classList.add("bad"); $("load-step").textContent = "The detective could not load the model."; $("load-detail").textContent = why;
-  say("The detective could not load the model. " + why);
+  say(t("The detective could not load the model.") + " " + t(why));
 });
-const showDevice = () => { $("device").textContent = `model ${MODEL_URL.split("/").pop()} · ${device === "webgpu" ? "WebGPU" : "CPU (wasm)"}${lastMs ? ` · ${lastMs.toFixed(0)} ms per look` : ""}`; };
+const showDevice = () => { $("device").textContent = `model ${MODEL_URL.split("/").pop()} · ${device === "webgpu" ? "WebGPU" : "CPU (wasm)"}${lastMs ? ` · ${t("{ms} ms per look", { ms: lastMs.toFixed(0) })}` : ""}`; };
 
 /* ------------------------------------------------------------------ sources: camera or the evidence photos */
 const video = Object.assign(document.createElement("video"), { muted: true, playsInline: true, autoplay: true });
@@ -116,7 +116,7 @@ video.setAttribute("playsinline", "");
 let src = null, stream = null, photo = null, photoIdx = 0, photoSeen = -1;
 const stopCam = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; };
 async function openCam() {
-  if (!navigator.mediaDevices?.getUserMedia) throw new Error(isSecureContext ? "This browser cannot open the camera." : "The camera needs an https link (or localhost).");
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error(t(isSecureContext ? "This browser cannot open the camera." : "The camera needs an https link (or localhost)."));
   stopCam();
   stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: S.camera }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
   video.srcObject = stream;
@@ -127,7 +127,7 @@ async function openCam() {
 const bitmaps = {};
 const loadImg = url => bitmaps[url] ??= fetch(url).then(r => r.blob()).then(b => createImageBitmap(b));
 async function openPhoto(i) {
-  if (!PHOTOS.length) throw new Error("No evidence photos in this build.");
+  if (!PHOTOS.length) throw new Error(t("No evidence photos in this build."));
   stopCam();
   photoIdx = (i + PHOTOS.length) % PHOTOS.length;
   photo = await loadImg(PHOTOS[photoIdx]);
@@ -160,7 +160,7 @@ async function detectLoop() {
       if (src === "photos") photoSeen = seen;
       lastMs = performance.now() - t0; showDevice();
       say("");
-    } catch (e) { console.error(e); say("The magnifier fogged up: " + (e.message || e)); await sleep(1000); }
+    } catch (e) { console.error(e); say(t("The magnifier fogged up:") + " " + (e.message || e)); await sleep(1000); }
     await sleep(src === "cam" ? 15 : 100);
   }
 }
@@ -211,12 +211,12 @@ function chime(notes = [659, 988]) {
 }
 let toastT = 0;
 function toast(t, ms = 2400) {
-  const el = $("toast"); el.textContent = t; el.classList.add("on");
+  const el = $("toast"); el.textContent = window.t(t); el.classList.add("on");
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), ms);
 }
 function stamp(title, sub) {
   const el = $("stamp");
-  el.innerHTML = `${title}<small>${sub}</small>`;
+  el.innerHTML = `${t(title)}<small>${t(sub)}</small>`;
   el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
 }
 function snapshot(b) {
@@ -244,13 +244,14 @@ function discover(b, sx, sy) {
 }
 function closeCase() {
   const secs = Math.round((performance.now() - startT) / 1000);
-  $("closed-text").textContent = `${found.size} clue${found.size > 1 ? "s" : ""} in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}. The thief never stood a chance against a 2.5 million parameter detective.`;
+  $("closed-text").textContent = t(found.size > 1 ? "{n} clues in {time}. The thief never stood a chance against a 2.5 million parameter detective." : "{n} clue in {time}. The thief never stood a chance against a 2.5 million parameter detective.",
+    { n: found.size, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}` });
   $("closed-clues").innerHTML = [...found].map(([c, f]) => clueChip(c, f)).join("");
   const lines = window.Holmes ? Holmes.deduce([...found.keys()].map(c => ({ name: CLASSES[c] }))).slice(0, 2) : [];
-  $("closed-deduce").innerHTML = lines.length ? `<b>Holmes deduces</b>${lines.map(t => `<span>${t}</span>`).join(" ")}` : "";
+  $("closed-deduce").innerHTML = lines.length ? `<b>${t("Holmes deduces")}</b>${lines.map(t => `<span>${t}</span>`).join(" ")}` : "";
   $("closed").classList.add("on");
   const rain = $("rain"); rain.innerHTML = "";
-  const words = ["Clue", "Found", "Solved", "Evidence", "Elementary", "Case closed"];
+  const words = ["Clue", "Found", "Solved", "Evidence", "Elementary", "Case closed"].map(w => t(w));
   for (let i = 0; i < 22; i++) {
     const w = document.createElement("span");
     w.textContent = words[i % words.length];
@@ -305,7 +306,7 @@ pip.innerHTML = `<span class="pip-bubble"></span>${window.Pip ? Pip.svg() : ""}`
 $("casebook").prepend(pip);
 let pipT = 0, pipMoodT = 0, pipLast = performance.now();
 function pipSay(text, ms = 3200) {
-  pip.querySelector(".pip-bubble").textContent = text;
+  pip.said = text; pip.querySelector(".pip-bubble").textContent = t(text);
   pip.classList.add("talk"); clearTimeout(pipT); pipT = setTimeout(() => pip.classList.remove("talk"), ms);
 }
 function pipMood(m, ms = 1600) {
@@ -618,7 +619,7 @@ async function start(kind) {
   try {
     if (kind === "cam") await openCam(); else await openPhoto(0);
   } catch (e) {
-    $("intro-note").textContent = (e.name === "NotAllowedError" ? "Camera permission was refused." : e.message || String(e)) + " You can still search the evidence photos.";
+    $("intro-note").textContent = (e.name === "NotAllowedError" ? t("Camera permission was refused.") : e.message || String(e)) + " " + t("You can still search the evidence photos.");
     return;
   }
   $("intro").classList.remove("on");
@@ -633,7 +634,9 @@ async function start(kind) {
 $("go-cam").onclick = () => { listenShake(); start("cam"); };
 $("go-photos").onclick = () => { listenShake(); start("photos"); };
 if (!PHOTOS.length) $("go-photos").hidden = true;
-if (!isSecureContext) $("intro-note").textContent = "This link is not https, so the phone will not open the camera. The evidence photos still work.";
+if (!isSecureContext) $("intro-note").textContent = t("This link is not https, so the phone will not open the camera. The evidence photos still work.");
+// a language change redraws the text this script wrote
+document.addEventListener("langchange", () => { showLoad(loading.step, loading.text, loading.detail); showDevice(); renderCasebook(); if (pip.said) pip.querySelector(".pip-bubble").textContent = t(pip.said); });
 syncSettings();
 requestAnimationFrame(draw);
 if (Q.get("src") === "photos" || Q.get("src") === "evidence") start("photos");

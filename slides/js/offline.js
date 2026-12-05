@@ -24,10 +24,10 @@
   };
   navigator.serviceWorker.addEventListener("message", e => {
     const d = e.data || {};
-    if (d.type === "cache-progress") show(`<i class="ring" style="--p:${d.done / d.total}"></i>saving for offline ${Math.round(d.done / d.total * 100)}%`, "busy");
+    if (d.type === "cache-progress") show(`<i class="ring" style="--p:${d.done / d.total}"></i>${t("saving for offline")} ${Math.round(d.done / d.total * 100)}%`, "busy");
     if (d.type === "cache-done" && !d.error) {
       localStorage.setItem("sherlock-offline", Date.now());
-      show(`<i class="ok">✓</i>works offline${d.failed ? ` (${d.failed} files missing)` : ""}`, "done", 6000);
+      show(`<i class="ok">✓</i>${t("works offline")}${d.failed ? ` (${t("{n} files missing", { n: d.failed })})` : ""}`, "done", 6000);
     }
   });
   navigator.serviceWorker.register("sw.js").then(async () => {

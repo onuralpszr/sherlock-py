@@ -47,6 +47,7 @@
     $("mpanel").scrollTop = 0;
   }
   setInterval(update, 200); update();
+  document.addEventListener("langchange", () => { shown = -1; update(); });
 
   // landscape: the bar hides after a few seconds, a tap in the middle brings it back
   let hideT = 0;

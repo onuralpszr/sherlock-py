@@ -24,7 +24,7 @@ window.Holmes = (() => {
     const people = by.person || [], P = people[0];
     const anyPerson = (o, test) => !people.length ? false : people.some(p => test(o, p));
     const out = [];
-    const add = (score, text) => out.push({ score, text });
+    const add = (score, text, vars) => out.push({ score, text: window.t ? window.t(text, vars) : text });
 
     // the body: hands raised over the head
     const up = (kps || []).some(k => { const p = k.points || []; const nose = p[0], l = p[9], r = p[10];
@@ -55,19 +55,19 @@ window.Holmes = (() => {
     if (one("stolen_cini")) add(10, "The çini! Hand-painted Kütahya blue. Then it was never taken far. The thief is still close.");
     const fp = count("footprint"), fg = count("fingerprint");
     if (fp && fg) add(8, "Prints at both ends: the thief walked in and touched something. Careless, for a professional.");
-    else if (fp > 1) add(7, `${fp} footprints, all one way. They came in. Did they ever leave?`);
+    else if (fp > 1) add(7, "{n} footprints, all one way. They came in. Did they ever leave?", { n: fp });
     else if (fp) add(5, "A single footprint. The thief walked on tiptoe, mostly.");
     else if (fg) add(6, "A fingerprint. No gloves. An amateur, or someone who belongs here.");
     const mk = count("evidence_marker");
-    if (mk > 1) add(4, `${mk} evidence markers. The police were here before us, and saw less.`);
+    if (mk > 1) add(4, "{n} evidence markers. The police were here before us, and saw less.", { n: mk });
     if (one("letter") && one("case_file")) add(7, "A letter and a case file, side by side. Read both twice: the answer is in the gap between them.");
     else if (one("letter")) add(5, "A letter. Thieves love to explain themselves.");
     else if (one("case_file")) add(4, "A case file. Someone has been keeping notes on this museum.");
     const vase = one("vase"), pic = one("framed_picture");
-    if (vase || pic) add(3, `The ${vase ? "vase" : "picture"} is untouched. The thief knew exactly what to take.`);
+    if (vase || pic) add(3, vase ? "The vase is untouched. The thief knew exactly what to take." : "The picture is untouched. The thief knew exactly what to take.");
 
     // people
-    if (people.length > 1) add(6, `${people.length} people. One of you knows more than you are saying.`);
+    if (people.length > 1) add(6, "{n} people. One of you knows more than you are saying.", { n: people.length });
     else if (P && boxes.length === 1) add(2, pick(["One person, no props. Either innocent, or very well prepared.", "Nothing in your hands, nothing on your head. Suspiciously clean."]));
     if (!boxes.length) add(0, pick(["Nothing yet. It is a capital mistake to theorise before one has data.", "Silence. Even the data is hiding."]));
 

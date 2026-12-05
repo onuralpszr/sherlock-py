@@ -3,9 +3,12 @@
 (() => {
   const html = document.documentElement;
   // typewriter: wrap each letter of the chapter numbers
-  document.querySelectorAll(".chapter .chno").forEach(el => {
-    el.innerHTML = [...el.textContent].map((c, i) => `<span class="ch" style="--i:${i}">${c === " " ? "&nbsp;" : c}</span>`).join("");
+  const typeChapters = () => document.querySelectorAll(".chapter .chno").forEach(el => {
+    el.dataset.en ??= el.textContent;
+    el.innerHTML = [...(window.t ? t(el.dataset.en) : el.dataset.en)].map((c, i) => `<span class="ch" style="--i:${i}">${c === " " ? "&nbsp;" : c}</span>`).join("");
   });
+  typeChapters();
+  document.addEventListener("langchange", typeChapters);
   // rain on every night slide, a lightning layer, and footprints on the title slide
   if (!html.classList.contains("static")) {
     document.querySelectorAll(".slide.night").forEach(sl => {

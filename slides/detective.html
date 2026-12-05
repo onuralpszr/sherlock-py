@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/detective.css">
 <link rel="stylesheet" href="css/pip.css">
+<link rel="stylesheet" href="css/i18n.css">
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -30,7 +31,7 @@
   </button>
 </header>
 
-<div id="status"></div>
+<div id="status" data-noi18n></div>
 <div id="stamp"></div>
 <div id="toast"></div>
 
@@ -49,13 +50,14 @@
     <p class="small">Runs entirely on this phone with Ultralytics YOLO. No photo leaves the device.</p>
     <button id="go-cam" class="big">Open the camera</button>
     <button id="go-photos" class="big ghost">Search the evidence photos</button>
-    <p id="intro-note" class="small warn"></p>
+    <p id="intro-note" data-noi18n class="small warn"></p>
     <div id="load" class="load" aria-live="polite">
       <ol><li>GPU</li><li>Download</li><li>Warm up</li></ol>
-      <div class="load-row"><span id="load-step">Getting ready…</span><b id="load-pct">0%</b></div>
+      <div class="load-row"><span id="load-step" data-noi18n>Getting ready…</span><b id="load-pct" data-noi18n>0%</b></div>
       <div class="load-bar"><i id="load-bar"></i></div>
-      <p id="load-detail" class="small mono"></p>
+      <p id="load-detail" data-noi18n class="small mono"></p>
     </div>
+    <div id="intro-lang"></div>
     <a class="small link" href="index.html?deck">Back to the slides</a>
   </div>
 </section>
@@ -65,7 +67,7 @@
   <div class="card">
     <div class="stamp-big">Case Closed</div>
     <h2>Elementary.</h2>
-    <p id="closed-text"></p>
+    <p id="closed-text" data-noi18n></p>
     <blockquote id="closed-deduce" class="deduction"></blockquote>
     <div id="closed-clues"></div>
     <button id="keep" class="big">Keep searching</button>
@@ -76,27 +78,25 @@
 <section id="settings" class="sheet">
   <div class="card">
     <div class="row-head"><h2>Detective's settings</h2><button id="close-set" class="icon" aria-label="Close">✕</button></div>
-    <label>Search style
-      <span class="seg" data-key="mode">
+    <label><span>Search style</span>       <span class="seg" data-key="mode">
         <button data-v="lens">Magnifier</button><button data-v="torch">Torch</button><button data-v="full">Show all</button>
       </span>
     </label>
-    <label>Lens size <output data-for="lens"></output><input type="range" data-key="lens" min="0.2" max="0.7" step="0.05"></label>
-    <label>Magnification <output data-for="zoom"></output><input type="range" data-key="zoom" min="1" max="3.5" step="0.25"></label>
-    <label>How dark the night gets <output data-for="gloom"></output><input type="range" data-key="gloom" min="0" max="1" step="0.05"></label>
-    <label>Seconds until fully dark <output data-for="dusk"></output><input type="range" data-key="dusk" min="4" max="40" step="1"></label>
-    <label>Confidence <output data-for="conf"></output><input type="range" data-key="conf" min="0.2" max="0.8" step="0.05"></label>
-    <label>Clues to close the case
-      <span class="seg" data-key="goal"><button data-v="3">3</button><button data-v="5">5</button><button data-v="8">8</button><button data-v="18">all 18</button></span>
+    <label><span>Lens size</span> <output data-for="lens"></output><input type="range" data-key="lens" min="0.2" max="0.7" step="0.05"></label>
+    <label><span>Magnification</span> <output data-for="zoom"></output><input type="range" data-key="zoom" min="1" max="3.5" step="0.25"></label>
+    <label><span>How dark the night gets</span> <output data-for="gloom"></output><input type="range" data-key="gloom" min="0" max="1" step="0.05"></label>
+    <label><span>Seconds until fully dark</span> <output data-for="dusk"></output><input type="range" data-key="dusk" min="4" max="40" step="1"></label>
+    <label><span>Confidence</span> <output data-for="conf"></output><input type="range" data-key="conf" min="0.2" max="0.8" step="0.05"></label>
+    <label><span>Clues to close the case</span>       <span class="seg" data-key="goal"><button data-v="3">3</button><button data-v="5">5</button><button data-v="8">8</button><button data-v="18">all 18</button></span>
     </label>
-    <label>Camera
-      <span class="seg" data-key="camera"><button data-v="environment">Back</button><button data-v="user">Selfie</button></span>
+    <div class="langrow"><span>Language</span> <span id="set-lang"></span></div>
+    <label><span>Camera</span>       <span class="seg" data-key="camera"><button data-v="environment">Back</button><button data-v="user">Selfie</button></span>
     </label>
     <div class="toggles">
-      <label class="tog"><input type="checkbox" data-key="labels"> Labels</label>
-      <label class="tog"><input type="checkbox" data-key="buzz"> Vibrate</label>
-      <label class="tog"><input type="checkbox" data-key="sound"> Sound</label>
-      <label class="tog"><input type="checkbox" data-key="noir"> Noir film</label>
+      <label class="tog"><input type="checkbox" data-key="labels"> <span>Labels</span></label>
+      <label class="tog"><input type="checkbox" data-key="buzz"> <span>Vibrate</span></label>
+      <label class="tog"><input type="checkbox" data-key="sound"> <span>Sound</span></label>
+      <label class="tog"><input type="checkbox" data-key="noir"> <span>Noir film</span></label>
     </div>
     <p class="small">Tips: double-tap and Holmes moves the lens to a clue. Pip wags faster near one, tap him for a sniff. The title, Pip and the clues hide a few more secrets.</p>
     <div class="row-btns">
@@ -104,11 +104,13 @@
       <button id="switch-src" class="pill">Camera / photos</button>
       <a class="pill" href="index.html?deck">Slides</a>
     </div>
-    <p id="device" class="small mono"></p>
+    <p id="device" data-noi18n class="small mono"></p>
   </div>
 </section>
 
 <script src="js/data.js"></script>
+<script src="js/i18n-tr.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/offline.js"></script>
 <script src="js/pip.js"></script>
 <script src="js/deduce.js"></script>

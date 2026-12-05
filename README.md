@@ -66,6 +66,7 @@ python -m http.server
 | `L` | detective torch: the room goes dark and a spotlight follows the mouse (wheel changes its size) |
 | `W` | weather on or off (rain and lightning on the night slides), off by default and remembered; `?weather` starts with it on, `?iris` opens dark slides with a magnifier iris |
 | `P` | Pip the beagle on or off; he walks along the progress bar and has a line for every slide (click him, or click five times for a trick) |
+| `T` | English or Turkish (Türkçe) for the whole deck, Pip and Holmes included; also the EN/TR switch in the top right corner, `?lang=tr` or `?lang=en`, remembered for next time. Phones pick Turkish by themselves when the phone is set to Turkish. On the plot twist slide `T` stays the tiling switch |
 
 URL options for the live slide: `?src=evidence` or `?src=cctv` starts without the webcam, `?model=both`,
 `?device=cpu` or `?device=webgpu` forces the backend, `?static` shows every slide fully built (for screenshots or PDF).

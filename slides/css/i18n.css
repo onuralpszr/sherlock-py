@@ -1,0 +1,39 @@
+/* the EN / TR switch and the language change effect (js/i18n.js) */
+.langsw { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  background: rgba(15, 18, 22, .78); border: 1px solid rgba(195, 149, 74, .5); color: #9a8f7a; font: 600 14px "JetBrains Mono", monospace; letter-spacing: .08em; }
+.langsw span { transition: color .3s; }
+.langsw span:first-child, .langsw.tr span:last-child { color: #e2bd78; }
+.langsw.tr span:first-child { color: #9a8f7a; }
+.langsw i { position: relative; width: 34px; height: 18px; border-radius: 9px; background: rgba(195, 149, 74, .25); }
+.langsw i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #e2bd78;
+  box-shadow: 0 0 8px rgba(226, 189, 120, .7); transition: transform .35s cubic-bezier(.4, 1.6, .5, 1); }
+.langsw.tr i::after { transform: translateX(16px); }
+body > .langsw { position: fixed; top: 14px; right: 16px; z-index: 90; opacity: .35; transition: opacity .3s; }
+body > .langsw:hover, body > .langsw:focus-visible { opacity: 1; }
+html.static body > .langsw { display: none; }
+#mtop .langsw { padding: 3px 8px; font-size: 11px; gap: 5px; margin-left: 10px; }
+#mtop .langsw i { width: 26px; height: 14px; } #mtop .langsw i::after { width: 10px; height: 10px; } #mtop .langsw.tr i::after { transform: translateX(12px); }
+#intro-lang { display: flex; justify-content: center; margin: 14px 0 6px; }
+.langrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* the seal: ink spreads, a wax stamp drops with the language name */
+#lang-seal { position: fixed; inset: 0; z-index: 200; pointer-events: none; display: grid; place-items: center; }
+#lang-seal .ink { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(20, 14, 8, .55), rgba(20, 14, 8, 0) 60%);
+  animation: lang-ink 1.4s ease-out forwards; }
+#lang-seal .wax { position: relative; width: min(30vmin, 260px); aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background: radial-gradient(circle at 38% 32%, #d9584a, #a3241c 60%, #6e140f); color: #f6d9c4;
+  box-shadow: 0 0 0 6px rgba(163, 36, 28, .45), 0 0 0 14px rgba(163, 36, 28, .18), 0 18px 40px rgba(0, 0, 0, .55), inset 0 -8px 20px rgba(0, 0, 0, .35);
+  animation: lang-seal 1.4s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+#lang-seal .wax::before { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 2px dashed rgba(246, 217, 196, .5); }
+#lang-seal .wax b { font: 700 min(11vmin, 96px)/1 "Playfair Display", Georgia, serif; }
+#lang-seal .wax span { font: min(2.4vmin, 20px) "Special Elite", monospace; letter-spacing: .3em; margin-top: 6px; }
+@keyframes lang-ink { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes lang-seal { 0% { opacity: 0; transform: scale(2.4) rotate(-25deg); } 30% { opacity: 1; transform: scale(.94) rotate(-8deg); }
+  40% { transform: scale(1.02) rotate(-8deg); } 80% { opacity: 1; transform: scale(1) rotate(-8deg); } 100% { opacity: 0; transform: scale(1.05) rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) { #lang-seal { display: none; } }
+
+/* the few words that live in the CSS */
+html[lang="tr"] .task.used::after { content: "BU AKŞAM"; }
+html[lang="tr"] .cg.no::after { content: "BİLİNMİYOR"; }
+html[lang="tr"] .negs .neg::after { content: "0 etiket"; }
+html[lang="tr"] #clues:empty::before { content: "Defterin boş. Aramaya başla!"; }

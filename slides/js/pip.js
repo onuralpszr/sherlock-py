@@ -96,7 +96,8 @@ window.Pip = (() => {
   let shown = -1, x = 0, bubbleT = 0, moodT = 0;
   function speak(text, ms = 4200) {
     if (!text) return;
-    bubble.textContent = text;
+    pip.said = text;
+    bubble.textContent = window.t ? window.t(text) : text;
     pip.classList.add("talk");
     clearTimeout(bubbleT); bubbleT = setTimeout(() => pip.classList.remove("talk"), ms);
   }
@@ -118,18 +119,19 @@ window.Pip = (() => {
     x = nx; pip.style.setProperty("--x", nx + "px");
     pip.classList.toggle("right-half", nx > innerWidth / 2);
     pip.classList.toggle("gold", i === slides.length - 2 || i === slides.length - 1);
-    const t = s.dataset.title || "";
-    const line = LINES[t] || (s.classList.contains("chapter") ? `${t.split(".")[0]}. New chapter, new smells.` : "");
+    const key = s.dataset.key || s.dataset.title || "";
+    const line = LINES[key] || (s.classList.contains("chapter") ? "New chapter, new smells." : "");
     pip.classList.remove("talk");
     clearTimeout(pip.sayT);
     pip.sayT = setTimeout(() => {
       speak(line);
-      if (/Plot Twist/.test(t)) mood("shock", 2400);
-      else if (/Case Closed|Questions/.test(t)) mood("happy", 3000);
-      else if (/Missing|Clues|Hard Negatives/.test(t)) mood("sniff", 2600);
+      if (/Plot Twist/.test(key)) mood("shock", 2400);
+      else if (/Case Closed|Questions/.test(key)) mood("happy", 3000);
+      else if (/Missing|Clues|Hard Negatives/.test(key)) mood("sniff", 2600);
     }, 1100);
   }
   setInterval(place, 200); place();
+  document.addEventListener("langchange", () => { if (pip.said) bubble.textContent = t(pip.said); });
   addEventListener("resize", () => { shown = -1; place(); });
 
   // on the pipeline slide a click throws Pip a ball from the middle of the pipeline and he jumps to catch it
@@ -162,7 +164,7 @@ window.Pip = (() => {
   let taps = [];
   pip.addEventListener("click", e => {
     e.stopPropagation();
-    if (slides[window.deck.cur]?.dataset.title === "The Pipeline") { throwBall(); return; }
+    if (slides[window.deck.cur]?.dataset.key === "The Pipeline") { throwBall(); return; }
     const now = performance.now();
     taps = taps.filter(t => now - t < 2000).concat(now);
     if (taps.length >= 5) { taps = []; mood("flip", 1100); speak("Woof! That trick means: star the repo.", 3600); return; }

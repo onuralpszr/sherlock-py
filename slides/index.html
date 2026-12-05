@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/mobile.css">
 <link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="css/pip.css">
+<link rel="stylesheet" href="css/i18n.css">
 </head>
 <body>
 <div id="stage">
@@ -351,7 +352,7 @@
 <section class="slide dossier ch3" data-title="Training YOLO26n" data-min="14.5" data-hook="train">
   <div class="folder">
     <div class="tab">TRAINING LOG</div>
-    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#09</b></span><span id="train-meta">ULTRALYTICS · DGX SPARK</span></div>
+    <div class="meta"><span>CASE NO: DF-26-1205-KTH</span><span>EXHIBIT <b>#09</b></span><span id="train-meta" data-noi18n>ULTRALYTICS · DGX SPARK</span></div>
     <h2 class="a" style="--d:.2;margin-top:20px">Training the detective</h2>
     <div class="cols" style="gap:46px">
       <div style="width:740px">
@@ -399,21 +400,21 @@
     <div class="viewer hud">
       <canvas id="live-canvas" width="1280" height="720"></canvas>
       <div class="overlay" id="live-overlay"></div>
-      <div class="rec"><span class="led r blink"></span><span id="live-src-label">LIVE</span></div>
-      <div class="coords readout" id="live-coords"></div>
-      <div class="deduce" id="deduce"><b>Holmes deduces</b><span id="deduce-t"></span></div>
+      <div class="rec"><span class="led r blink"></span><span id="live-src-label" data-noi18n>LIVE</span></div>
+      <div class="coords readout" id="live-coords" data-noi18n></div>
+      <div class="deduce" id="deduce"><b>Holmes deduces</b><span id="deduce-t" data-noi18n></span></div>
     </div>
     <div class="panel">
       <p class="kicker" style="margin-bottom:10px">Investigation console</p>
       <div class="seg" role="group" aria-label="model"><button data-model="sherlock" class="on">Sherlock</button><button data-model="pose">Pose</button><button data-model="both">Both</button></div>
       <div class="seg" role="group" aria-label="source"><button data-src="cam" class="on">Webcam</button><button data-src="evidence">Evidence</button><button data-src="cctv">CCTV</button></div>
-      <label class="conf">confidence <b id="conf-v">0.40</b><input id="conf" type="range" min="0.05" max="0.95" step="0.05" value="0.40"></label>
+      <label class="conf"><span>confidence</span> <b id="conf-v">0.40</b><input id="conf" type="range" min="0.05" max="0.95" step="0.05" value="0.40"></label>
       <div class="chips" id="chips"></div>
       <div class="tele">
-        <div><span>fps</span><b id="t-fps">-</b></div>
-        <div><span>inference</span><b id="t-ms">-</b></div>
-        <div><span>device</span><b id="t-dev">-</b></div>
-        <div><span>clues</span><b id="t-n">-</b></div>
+        <div><span>fps</span><b id="t-fps" data-noi18n>-</b></div>
+        <div><span>inference</span><b id="t-ms" data-noi18n>-</b></div>
+        <div><span>device</span><b id="t-dev" data-noi18n>-</b></div>
+        <div><span>clues</span><b id="t-n" data-noi18n>-</b></div>
       </div>
       <div class="evlog" id="evlog"></div>
     </div>
@@ -427,7 +428,7 @@
   <div class="twist-head">
     <div><p class="kicker">Plot twist</p><h2 style="margin:0">Where is the key?</h2></div>
     <div class="seg"><button data-tw="std" class="on">640 · whole image</button><button data-tw="tile">Tiled · <span id="tw-grid">3×2</span></button></div>
-    <div class="tele small-tele"><div><span>keys</span><b id="tw-keys">-</b></div><div><span>clues</span><b id="tw-n">-</b></div><div><span>time</span><b id="tw-ms">-</b></div></div>
+    <div class="tele small-tele"><div><span>keys</span><b id="tw-keys" data-noi18n>-</b></div><div><span>clues</span><b id="tw-n" data-noi18n>-</b></div><div><span>time</span><b id="tw-ms" data-noi18n>-</b></div></div>
   </div>
   <div class="twist-view hud"><canvas id="twist-canvas"></canvas><div class="overlay" id="twist-overlay"></div><div class="lensfx" id="lensfx"></div></div>
   <div class="twist-thumbs" id="twist-thumbs"></div>
@@ -455,7 +456,7 @@
     <h2 class="a" style="--d:.2;margin-top:20px">From <code>.pt</code> to a browser tab</h2>
     <div class="chain">
       <div class="link a" style="--d:.4"><b>best.pt</b><span>PyTorch weights</span></div><i class="arrow a fade" style="--d:.6"></i>
-      <div class="link a" style="--d:.7"><b>.onnx</b><span id="onnx-size">opset 17</span></div><i class="arrow a fade" style="--d:.9"></i>
+      <div class="link a" style="--d:.7"><b>.onnx</b><span id="onnx-size" data-noi18n>opset 17</span></div><i class="arrow a fade" style="--d:.9"></i>
       <div class="link a" style="--d:1"><b>@ultralytics/yolo</b><span>ONNX Runtime Web</span></div><i class="arrow a fade" style="--d:1.2"></i>
       <div class="link gpu a" style="--d:1.3"><b>WebGPU</b><span>your laptop GPU</span></div>
     </div>
@@ -463,7 +464,7 @@
       <div class="code a" data-file="export.py" style="--d:1.5;font-size:24px;width:700px"><span class="ln"><span class="k">from</span> ultralytics <span class="k">import</span> YOLO</span><span class="ln"> </span><span class="ln">model = <span class="f">YOLO</span>(<span class="s">"sherlock.pt"</span>)</span><span class="ln">model.<span class="f">export</span>(format=<span class="s">"onnx"</span>)</span></div>
       <div class="code a" data-file="live.js" style="--d:1.8;font-size:24px;flex:1"><span class="ln"><span class="k">import</span> { YOLO } <span class="k">from</span> <span class="s">"@ultralytics/yolo"</span>;</span><span class="ln"> </span><span class="ln"><span class="k">const</span> model = <span class="k">await</span> YOLO.<span class="f">load</span>(<span class="s">"sherlock.onnx"</span>);</span><span class="ln"><span class="k">const</span> r = <span class="k">await</span> model.<span class="f">predict</span>(video, { conf: <span class="n">0.4</span> });</span></div>
     </div>
-    <p class="frag privacy">No server, no upload: <em class="hl">the evidence never leaves the laptop.</em> <span id="measured"></span></p>
+    <p class="frag privacy">No server, no upload: <em class="hl">the evidence never leaves the laptop.</em> <span id="measured" data-noi18n></span></p>
   </div>
   <aside class="notes">One export call to ONNX. In the browser, the @ultralytics/yolo package loads it with ONNX Runtime Web and runs it on WebGPU, falling back to CPU if there is no GPU. Privacy is a feature: frames never leave the machine. (23:15-25:00)</aside>
 </section>
@@ -544,9 +545,11 @@
 <div id="pace"></div>
 <div id="clock"></div>
 <div id="overview"></div>
-<div id="hint">→ / space next · ← back · F fullscreen · O overview · N notes · K clock · L torch · W weather · P Pip</div>
+<div id="hint">→ / space next · ← back · F fullscreen · O overview · N notes · K clock · L torch · W weather · P Pip · T Türkçe</div>
 
 <script src="js/data.js"></script>
+<script src="js/i18n-tr.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/deck.js"></script>
 <script src="js/mobile.js"></script>
 <script src="js/offline.js"></script>

@@ -155,6 +155,7 @@ function openNotes() {
   w.document.close();
   setTimeout(sendNotes, 300);
 }
+document.addEventListener("langchange", () => { if (typeof sendNotes === "function") sendNotes(); if (ov.classList.contains("on")) { toggleOverview(false); toggleOverview(true); } });
 chan && (chan.onmessage = e => e.data === "next" ? next() : e.data === "prev" ? prev() : e.data === "reset" ? (t0 = Date.now()) : 0);
 
 /* ============================================================ data-driven slides */
@@ -262,7 +263,7 @@ if (D.training) {
 // 23. measured speed from the live demo on this machine
 try {
   const m = JSON.parse(localStorage.getItem("sherlock-speed") || "null");
-  if (m) $("measured").textContent = `(${m.ms.toFixed(1)} ms per frame on ${m.dev} here)`;
+  if (m) { const put = () => $("measured").textContent = t("({ms} ms per frame on {dev} here)", { ms: m.ms.toFixed(1), dev: m.dev }); put(); document.addEventListener("langchange", put); }
 } catch (e) { }
 
 // 26. QR codes
