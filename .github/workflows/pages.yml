@@ -27,7 +27,7 @@ jobs:
       - name: Offline cache list and build id
         run: |
           cd slides
-          sed -i "s/__BUILD__/${GITHUB_SHA::8}/" sw.js
+          sed -i "s/__BUILD__/${GITHUB_SHA::8}/" sw.js js/offline.js
           # every deploy gets new links for the styles and scripts, so a browser never keeps last deploy's copy
           sed -i -E "s#(href|src)=\"((css|js|fonts)/[^\"?]+)\"#\1=\"\2?v=${GITHUB_SHA::8}\"#g" index.html detective.html
           grep -c "?v=${GITHUB_SHA::8}" index.html detective.html

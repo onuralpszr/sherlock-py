@@ -13,6 +13,9 @@
       .then(() => { if (was && !sessionStorage.getItem("sw-cleared")) { sessionStorage.setItem("sw-cleared", 1); location.reload(); } });
     return;
   }
+  // the worker's link changes with every deploy (the build id is stamped in by the Pages workflow), so a CDN in front of
+  // the site (Cloudflare caches sw.js for hours) can never hand out last deploy's worker
+  const BUILD = "__BUILD__", SW = BUILD.startsWith("__") ? "sw.js" : "sw.js?v=" + BUILD;
   const deck = !!document.getElementById("stage");
   const badge = document.createElement("div");
   badge.id = "offline-badge";
@@ -41,7 +44,7 @@
     show(`<i class="ok">↻</i>${t("New version ready, tap to reload")}`, "done update");
     badge.onclick = () => location.reload();
   });
-  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(async reg => {
+  navigator.serviceWorker.register(SW, { updateViaCache: "none" }).then(async reg => {
     reg.update().catch(() => { });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => { }); });
     setInterval(() => reg.update().catch(() => { }), 15 * 60000);
